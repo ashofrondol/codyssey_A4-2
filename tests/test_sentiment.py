@@ -65,3 +65,10 @@ def test_clause_not_split_before_auxiliary_verb():
 
     assert split_clauses("영화를 보고 싶다") == ["영화를 보고 싶다"]
     assert split_clauses("연기는 좋고 스토리는 별로") == ["연기는 좋고", "스토리는 별로"]
+
+
+def test_explain_shows_every_sign_flip(a):
+    # 이중 부정은 두 번 뒤집혀 부호가 +로 돌아오지만, 계산 줄에는 (-1)이 두 번 보여야 한다
+    out = a.explain("영화가 재미없는 건 아니야")
+    assert "계산: (+2) × (-1) × (-1) × 0.5 = +1" in out
+    assert "계산: (+2) × (-1) × 1.5 = -3" in a.explain("이 식당은 정말 맛있지 않았어요")

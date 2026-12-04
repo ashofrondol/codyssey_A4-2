@@ -72,6 +72,7 @@ class Unit:
     score: float = 0.0  # 사전 점수 (감성 단어) 또는 가중치 (강조어)
     lemma: str = ""  # 사전에서 찾은 표제어
     sign: int = 1  # 부정어로 뒤집힌 횟수만큼 -1이 곱해진다
+    flips: int = 0  # 부정어로 뒤집힌 횟수 (explain()에서 (-1)을 그 수만큼 보여 주려고 센다)
     weight: float = 1.0  # 강조어·약화어·이중 부정으로 바뀐 강도
     notes: list[str] = field(default_factory=list)  # 계산 과정 기록
     contrast: bool = False  # 경계가 역접인지
@@ -358,6 +359,7 @@ class SentimentAnalyzer:
                     continue
                 if k is not None:
                     units[k].sign *= -1
+                    units[k].flips += 1
                     units[k].notes.append(f"부정어 '{u.text}' → 반전 ×(-1)")
                     u.used = True
             # 이중 부정은 일반 부정 다음에 적용 (재미 → 없(반전) → 건 아니(반전·약화))
@@ -366,6 +368,7 @@ class SentimentAnalyzer:
                     k = self._find_prev_sent(units, j, max_gap=3)  # "~지 않은 건 아니다"까지 닿도록 세 어절
                     if k is not None:
                         units[k].sign *= -1
+                        units[k].flips += 1
                         units[k].weight *= 0.5
                         units[k].notes.append(f"'{u.text}'(~건 아니다) → 완곡한 반전 ×(-1)×0.5")
             # 대상을 못 찾은 부정어는 사전 점수가 있으면 보통 단어로 센다 ('의미 없다'의 '없다' = -1)
@@ -456,8 +459,8 @@ class SentimentAnalyzer:
         terms = []
         for u in sents:
             parts = [f"({u.score:+g})"]
-            if u.sign == -1:
-                parts.append("(-1)")
+            # 뒤집힌 횟수만큼 (-1)을 적는다. 두 번 뒤집혀 부호가 +로 돌아와도 과정이 보이게 한다.
+            parts += ["(-1)"] * u.flips
             if u.weight != 1:
                 parts.append(f"{u.weight:g}")
             terms.append(" × ".join(parts))
