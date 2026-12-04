@@ -50,3 +50,18 @@ def test_rules_can_be_switched_off():
 
 def test_mixed_label(a):
     assert a.analyze("가격 대비 품질은 괜찮은데 배송이 너무 느려요").label == "복합"
+
+
+def test_aspect_price_word_split_by_kiwi():
+    # '합리적'은 '합리/NNG + 적/XSN'으로 잘리므로 가격 사전의 '합리'로 잡혀야 한다
+    from src.aspect import analyze_aspects
+
+    res = {r.aspect: r.label for r in analyze_aspects("가격이 합리적이고 직원이 친절해요")}
+    assert res == {"가격": "긍정", "서비스": "긍정"}
+
+
+def test_clause_not_split_before_auxiliary_verb():
+    from src.aspect import split_clauses
+
+    assert split_clauses("영화를 보고 싶다") == ["영화를 보고 싶다"]
+    assert split_clauses("연기는 좋고 스토리는 별로") == ["연기는 좋고", "스토리는 별로"]

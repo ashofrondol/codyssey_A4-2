@@ -92,6 +92,7 @@ def test_parse_korean_amount():
         ("www.example.net/help 에서", ["http://www.example.net/help"]),
         ("HTTPS://SHOP.EXAMPLE.COM/item/123", ["https://shop.example.com/item/123"]),
         ("보고서.pdf", []),
+        ("사이트www.example.com 참고", ["http://www.example.com/"]),  # 앞에 한글이 붙어도 찾는다
     ],
 )
 def test_url(text, expected):

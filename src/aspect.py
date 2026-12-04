@@ -35,7 +35,8 @@ _TERM2ASPECT = {t: a for a, terms in ASPECTS.items() for t in terms}
 
 # 대상별로 뜻이 달라지는 단어 (일반 사전 점수를 덮어씀)
 ASPECT_LEXICON: dict[str, dict[str, float]] = {
-    "가격": {"비싸다": -2, "싸다": 2, "저렴하다": 2, "착하다": 2, "합리적": 2, "부담": -1},
+    # 키는 Kiwi가 자른 형태소 기준: '합리적'은 '합리/NNG + 적/XSN'으로 잘리므로 '합리'로 적는다.
+    "가격": {"비싸다": -2, "싸다": 2, "저렴하다": 2, "착하다": 2, "합리": 2, "부담": -1},
     "배송": {"빠르다": 2, "느리다": -2, "늦다": -2, "꼼꼼하다": 2},
     "음식": {"짜다": -2, "싱겁다": -1, "달다": 1},
     "스토리": {"길다": -1, "뻔하다": -2, "예측": -1},
@@ -67,9 +68,12 @@ def split_clauses(text: str) -> list[str]:
     kiwi = _analyzer_for("전체").kiwi
     cuts = [0]
     prev = None
-    for t in kiwi.tokenize(text):
+    tokens = kiwi.tokenize(text)
+    for i, t in enumerate(tokens):
         etm_de = t.form == "데" and t.tag == "NNB" and prev is not None and prev.tag == "ETM"
-        if (t.tag == "EC" and t.form in SPLIT_EC) or t.tag in SPLIT_TAGS or etm_de:
+        # '보고 싶다', '먹어서 보니'처럼 바로 뒤가 보조용언(VX)이면 한 덩어리이므로 자르지 않는다.
+        before_vx = i + 1 < len(tokens) and tokens[i + 1].tag.startswith("VX")
+        if (t.tag == "EC" and t.form in SPLIT_EC and not before_vx) or t.tag in SPLIT_TAGS or etm_de:
             cuts.append(t.end)
         elif t.tag == "MAJ" and t.form in SPLIT_MAJ:
             cuts.append(t.start)
