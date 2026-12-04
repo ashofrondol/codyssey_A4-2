@@ -1,0 +1,83 @@
+{"id": "E01", "group": "email", "level": "basic", "text": "문의: user@domain.com", "gold": {"email": ["user@domain.com"]}}
+{"id": "E02", "group": "email", "level": "basic", "text": "이메일은 test.user@sub.domain.co.kr입니다", "gold": {"email": ["test.user@sub.domain.co.kr"]}}
+{"id": "E03", "group": "email", "level": "basic", "text": "환불 요청은 refund+order123@example.com 으로 보내 주세요.", "gold": {"email": ["refund+order123@example.com"]}}
+{"id": "E04", "group": "email", "level": "basic", "text": "담당자 메일(Kim_Minsu@Example.ORG)로 답장 바랍니다.", "gold": {"email": ["Kim_Minsu@example.org"]}}
+{"id": "E05", "group": "email", "level": "basic", "text": "보내는 사람: no-reply@mail.example.net, 받는 사람: cs@example.com", "gold": {"email": ["no-reply@mail.example.net", "cs@example.com"]}}
+{"id": "E06", "group": "email", "level": "basic", "text": "제 주소는 a.b.c@example.co.kr 이고 회사 주소는 team@corp.example.com 입니다.", "gold": {"email": ["a.b.c@example.co.kr", "team@corp.example.com"]}}
+{"id": "E07", "group": "email", "level": "basic", "text": "가입 확인 메일이 user01@example.info 로 오지 않아요", "gold": {"email": ["user01@example.info"]}}
+{"id": "E08", "group": "email", "level": "basic", "text": "문의는 support@example.co.kr.", "gold": {"email": ["support@example.co.kr"]}}
+{"id": "E09", "group": "email", "level": "basic", "text": "<help@example.com>으로 첨부 파일을 보냈습니다", "gold": {"email": ["help@example.com"]}}
+{"id": "E10", "group": "email", "level": "basic", "text": "메일주소:hong-gildong@sub-domain.example.com", "gold": {"email": ["hong-gildong@sub-domain.example.com"]}}
+{"id": "E11", "group": "email", "level": "hard", "text": "아이디는 hong.gildong(at)example.com 입니다", "gold": {"email": ["hong.gildong@example.com"]}}
+{"id": "E12", "group": "email", "level": "hard", "text": "메일: 홍길동@example.com 으로 연락 주세요", "gold": {"email": ["홍길동@example.com"]}}
+{"id": "E13", "group": "email", "level": "hard", "text": "레티나용 이미지는 icon@2x.png 파일을 쓰세요", "gold": {}}
+{"id": "E14", "group": "email", "level": "hard", "text": "사내 메일 admin@localhost 은 외부에서 안 됩니다", "gold": {}}
+{"id": "P01", "group": "phone", "level": "basic", "text": "연락처: 010-1234-5678", "gold": {"phone": ["010-1234-5678"]}}
+{"id": "P02", "group": "phone", "level": "basic", "text": "전화번호는 02-123-4567 또는 031-1234-5678", "gold": {"phone": ["02-123-4567", "031-1234-5678"]}}
+{"id": "P03", "group": "phone", "level": "basic", "text": "휴대폰 010.9876.5432 로 문자 주세요", "gold": {"phone": ["010-9876-5432"]}}
+{"id": "P04", "group": "phone", "level": "basic", "text": "제 번호는 01055556666 입니다", "gold": {"phone": ["010-5555-6666"]}}
+{"id": "P05", "group": "phone", "level": "basic", "text": "Tel: 02 3456 7890 (평일 9시~18시)", "gold": {"phone": ["02-3456-7890"]}}
+{"id": "P06", "group": "phone", "level": "basic", "text": "해외에서는 +82-10-2222-3333 으로 걸어 주세요", "gold": {"phone": ["010-2222-3333"]}}
+{"id": "P07", "group": "phone", "level": "basic", "text": "고객센터 1588-1234 로 문의하시면 됩니다.", "gold": {"phone": ["1588-1234"]}}
+{"id": "P08", "group": "phone", "level": "basic", "text": "본사 (02) 555-0101, 지사 051-777-8888", "gold": {"phone": ["02-555-0101", "051-777-8888"]}}
+{"id": "P09", "group": "phone", "level": "basic", "text": "인터넷전화 070-4321-8765 는 주말에도 받아요", "gold": {"phone": ["070-4321-8765"]}}
+{"id": "P10", "group": "phone", "level": "basic", "text": "급하면 011-234-5678 로 연락 바랍니다", "gold": {"phone": ["011-234-5678"]}}
+{"id": "P11", "group": "phone", "level": "hard", "text": "연락처는 공일공-일이삼사-오육칠팔입니다", "gold": {"phone": ["010-1234-5678"]}}
+{"id": "P12", "group": "phone", "level": "hard", "text": "번호가 01O-1234-5678 로 적혀 있었어요", "gold": {"phone": ["010-1234-5678"]}}
+{"id": "P13", "group": "phone", "level": "hard", "text": "주문번호 0212345678901 확인 부탁드립니다", "gold": {}}
+{"id": "P14", "group": "phone", "level": "hard", "text": "환불 계좌 110-123-456789 로 보내 주세요", "gold": {}}
+{"id": "P15", "group": "phone", "level": "hard", "text": "+82 (0)10 9999 8888 로 연락 주세요", "gold": {"phone": ["010-9999-8888"]}}
+{"id": "D01", "group": "date", "level": "basic", "text": "일시: 2024년 3월 15일", "gold": {"date": ["2024-03-15"]}}
+{"id": "D02", "group": "date", "level": "basic", "text": "기한: 2024/03/15, 2024-03-15", "gold": {"date": ["2024-03-15", "2024-03-15"]}}
+{"id": "D03", "group": "date", "level": "basic", "text": "배송 예정일은 2024.1.5 입니다", "gold": {"date": ["2024-01-05"]}}
+{"id": "D04", "group": "date", "level": "basic", "text": "계약 기간은 2023. 12. 1.부터 2024. 11. 30.까지입니다", "gold": {"date": ["2023-12-01", "2024-11-30"]}}
+{"id": "D05", "group": "date", "level": "basic", "text": "2024년1월15일에 주문했는데 아직 안 왔어요", "gold": {"date": ["2024-01-15"]}}
+{"id": "D06", "group": "date", "level": "basic", "text": "The event is on March 15, 2024.", "gold": {"date": ["2024-03-15"]}}
+{"id": "D07", "group": "date", "level": "basic", "text": "Deadline: 5 Jan 2025", "gold": {"date": ["2025-01-05"]}}
+{"id": "D08", "group": "date", "level": "basic", "text": "개강일 2025 년 03 월 02 일 (월)", "gold": {"date": ["2025-03-02"]}}
+{"id": "D09", "group": "date", "level": "basic", "text": "생년월일 1999/7/31 로 가입했습니다", "gold": {"date": ["1999-07-31"]}}
+{"id": "D10", "group": "date", "level": "basic", "text": "Sept. 3rd, 2024 에 발송 예정", "gold": {"date": ["2024-09-03"]}}
+{"id": "D11", "group": "date", "level": "hard", "text": "3월 15일까지 답변 주세요", "gold": {"date": ["--03-15"]}}
+{"id": "D12", "group": "date", "level": "hard", "text": "결제일 24.03.15 확인했습니다", "gold": {"date": ["2024-03-15"]}}
+{"id": "D13", "group": "date", "level": "hard", "text": "주문일자 20240315", "gold": {"date": ["2024-03-15"]}}
+{"id": "D14", "group": "date", "level": "hard", "text": "앱 버전 2.1.3 으로 업데이트했어요", "gold": {}}
+{"id": "D15", "group": "date", "level": "hard", "text": "2024-02-30 에 예약이 잡혔다는데 이상해요", "gold": {}}
+{"id": "M01", "group": "money", "level": "basic", "text": "가격: 10,000원", "gold": {"money": ["10000 KRW"]}}
+{"id": "M02", "group": "money", "level": "basic", "text": "총액 1억 2천만원 예정", "gold": {"money": ["120000000 KRW"]}}
+{"id": "M03", "group": "money", "level": "basic", "text": "해외 결제 금액은 $100 입니다", "gold": {"money": ["100 USD"]}}
+{"id": "M04", "group": "money", "level": "basic", "text": "배송비 3,500 원이 추가로 결제됐어요", "gold": {"money": ["3500 KRW"]}}
+{"id": "M05", "group": "money", "level": "basic", "text": "보증금 5만원과 월세 45만 원", "gold": {"money": ["50000 KRW", "450000 KRW"]}}
+{"id": "M06", "group": "money", "level": "basic", "text": "예산은 3천5백만 원 정도입니다", "gold": {"money": ["35000000 KRW"]}}
+{"id": "M07", "group": "money", "level": "basic", "text": "구독료 $9.99 가 두 번 청구됐습니다", "gold": {"money": ["9.99 USD"]}}
+{"id": "M08", "group": "money", "level": "basic", "text": "환불 금액 ₩25,000 확인 부탁드려요", "gold": {"money": ["25000 KRW"]}}
+{"id": "M09", "group": "money", "level": "basic", "text": "항공권은 450달러, 호텔은 1,200,000원이었어요", "gold": {"money": ["450 USD", "1200000 KRW"]}}
+{"id": "M10", "group": "money", "level": "basic", "text": "연봉 1.5억원 제안을 받았다", "gold": {"money": ["150000000 KRW"]}}
+{"id": "M11", "group": "money", "level": "basic", "text": "50,000원을 결제했는데 영수증이 없어요", "gold": {"money": ["50000 KRW"]}}
+{"id": "M12", "group": "money", "level": "hard", "text": "오만 원짜리 상품권을 받았어요", "gold": {"money": ["50000 KRW"]}}
+{"id": "M13", "group": "money", "level": "hard", "text": "유럽 매장 가격은 €50 입니다", "gold": {"money": ["50 EUR"]}}
+{"id": "M14", "group": "money", "level": "hard", "text": "안전 3원칙을 꼭 지켜 주세요", "gold": {}}
+{"id": "M15", "group": "money", "level": "hard", "text": "만 원 이하 상품은 무료 배송이 아닙니다", "gold": {"money": ["10000 KRW"]}}
+{"id": "U01", "group": "url", "level": "basic", "text": "링크: <https://www.example.com/path?q=1>", "gold": {"url": ["https://www.example.com/path?q=1"]}}
+{"id": "U02", "group": "url", "level": "basic", "text": "자세한 내용은 https://www.example.com/path?query=value 를 보세요", "gold": {"url": ["https://www.example.com/path?query=value"]}}
+{"id": "U03", "group": "url", "level": "basic", "text": "공지: http://example.org/notice.", "gold": {"url": ["http://example.org/notice"]}}
+{"id": "U04", "group": "url", "level": "basic", "text": "www.example.net/help 에서 도움말을 확인하세요", "gold": {"url": ["http://www.example.net/help"]}}
+{"id": "U05", "group": "url", "level": "basic", "text": "테스트 서버(http://Example.COM:8080/api/v1#top)에 접속이 안 돼요", "gold": {"url": ["http://example.com:8080/api/v1#top"]}}
+{"id": "U06", "group": "url", "level": "basic", "text": "두 링크 https://example.com/a 와 https://example.com/b?x=1&y=2 를 비교", "gold": {"url": ["https://example.com/a", "https://example.com/b?x=1&y=2"]}}
+{"id": "U07", "group": "url", "level": "basic", "text": "HTTPS://SHOP.EXAMPLE.COM/item/123 이 열리지 않습니다", "gold": {"url": ["https://shop.example.com/item/123"]}}
+{"id": "U08", "group": "url", "level": "basic", "text": "영상 주소는 https://video.example.com/watch?v=abc123&t=30s 예요", "gold": {"url": ["https://video.example.com/watch?v=abc123&t=30s"]}}
+{"id": "U09", "group": "url", "level": "basic", "text": "https://example.com 에 가입했어요", "gold": {"url": ["https://example.com/"]}}
+{"id": "U10", "group": "url", "level": "basic", "text": "문서: https://docs.example.org/guide/install.html, 소스: https://code.example.org/repo", "gold": {"url": ["https://docs.example.org/guide/install.html", "https://code.example.org/repo"]}}
+{"id": "U11", "group": "url", "level": "hard", "text": "example.com/event 에서 쿠폰 받으세요", "gold": {"url": ["http://example.com/event"]}}
+{"id": "U12", "group": "url", "level": "hard", "text": "검색 결과 https://example.com/검색?q=영화 를 보면", "gold": {"url": ["https://example.com/검색?q=영화"]}}
+{"id": "U13", "group": "url", "level": "hard", "text": "문의 링크 https://example.com/contact?mail=cs@example.com 를 눌러 주세요", "gold": {"url": ["https://example.com/contact?mail=cs@example.com"]}}
+{"id": "U14", "group": "url", "level": "hard", "text": "첨부한 보고서.pdf 와 data.csv 를 확인해 주세요", "gold": {}}
+{"id": "X01", "group": "mixed", "level": "basic", "text": "문의: support@company.co.kr, 전화 02-1234-5678 일시: 2024년 3월 15일, 참가비: 50,000원", "gold": {"email": ["support@company.co.kr"], "phone": ["02-1234-5678"], "date": ["2024-03-15"], "money": ["50000 KRW"]}}
+{"id": "X02", "group": "mixed", "level": "basic", "text": "2024-05-02에 주문한 39,900원 상품이 안 왔습니다. 010-3333-4444로 연락 주세요.", "gold": {"date": ["2024-05-02"], "money": ["39900 KRW"], "phone": ["010-3333-4444"]}}
+{"id": "X03", "group": "mixed", "level": "basic", "text": "환불 신청서는 https://shop.example.com/refund 에서, 문의는 refund@shop.example.com 으로 해 주세요.", "gold": {"url": ["https://shop.example.com/refund"], "email": ["refund@shop.example.com"]}}
+{"id": "X04", "group": "mixed", "level": "basic", "text": "세미나 2025/04/10 (참가비 $30), 등록: www.example.org/seminar", "gold": {"date": ["2025-04-10"], "money": ["30 USD"], "url": ["http://www.example.org/seminar"]}}
+{"id": "X05", "group": "mixed", "level": "basic", "text": "고객님, 2024년 12월 24일 결제하신 128,000원이 환불되었습니다. 문의 1577-0000", "gold": {"date": ["2024-12-24"], "money": ["128000 KRW"], "phone": ["1577-0000"]}}
+{"id": "X06", "group": "mixed", "level": "hard", "text": "다음 주 화요일까지 만 오천 원을 보내 주시면 됩니다", "gold": {"money": ["15000 KRW"]}}
+{"id": "N01", "group": "negative", "level": "basic", "text": "배송이 너무 느려서 실망했어요", "gold": {}}
+{"id": "N02", "group": "negative", "level": "basic", "text": "상품 3개 중 2개가 파손되어 왔습니다", "gold": {}}
+{"id": "N03", "group": "negative", "level": "basic", "text": "제품 모델명은 AB-1234-5678X 입니다", "gold": {}}
+{"id": "N04", "group": "negative", "level": "basic", "text": "점수는 100점 만점에 95점이었어요", "gold": {}}

@@ -1,0 +1,25 @@
+word	type	weight	note
+정말	intensifier	1.5	
+진짜	intensifier	1.5	
+너무	intensifier	1.5	
+매우	intensifier	1.5	
+아주	intensifier	1.5	
+완전	intensifier	1.5	
+엄청	intensifier	1.5	
+굉장히	intensifier	1.5	
+무척	intensifier	1.5	
+몹시	intensifier	1.5	
+대단히	intensifier	1.5	
+정말로	intensifier	1.5	
+참	intensifier	1.5	
+넘	intensifier	1.5	'너무'의 줄임
+되게	intensifier	1.5	
+겁나	intensifier	1.5	
+핵	intensifier	1.5	접두어처럼 쓰임 (핵잼)
+개	intensifier	1.5	접두어처럼 쓰임 (개꿀잼). 같은 어절 안에서만 적용
+조금	diminisher	0.5	
+좀	diminisher	0.5	
+약간	diminisher	0.5	
+다소	diminisher	0.5	
+살짝	diminisher	0.5	
+그럭저럭	diminisher	0.5	

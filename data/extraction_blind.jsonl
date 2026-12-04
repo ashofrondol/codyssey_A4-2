@@ -1,0 +1,50 @@
+{"id": "B01", "group": "email", "level": "blind", "text": "문의는 support@example.com 으로 보내주세요.", "gold": {"email": ["support@example.com"]}}
+{"id": "B02", "group": "email", "level": "blind", "text": "제 메일은 Kim.MinJi@Example.CO.KR이고 연락처는 010-2345-6789입니다.", "gold": {"email": ["Kim.MinJi@example.co.kr"], "phone": ["010-2345-6789"]}}
+{"id": "B03", "group": "email", "level": "blind", "text": "견적서는 sales@example.net, 세금계산서는 tax@example.net 으로 각각 보내 주시면 됩니다.", "gold": {"email": ["sales@example.net", "tax@example.net"]}}
+{"id": "B04", "group": "email", "level": "blind", "text": "회신 주소 (help_desk@cs.example.org) 로 부탁드립니다.", "gold": {"email": ["help_desk@cs.example.org"]}}
+{"id": "B05", "group": "email", "level": "blind", "text": "hong.gildong+order@example.com에게 영수증 재발송 부탁드려요~", "gold": {"email": ["hong.gildong+order@example.com"]}}
+{"id": "B06", "group": "email", "level": "blind", "text": "담당자 메일 park-js@mail.example.com 로 3월 15일까지 서류 제출 바랍니다.", "gold": {"email": ["park-js@mail.example.com"], "date": ["--03-15"]}}
+{"id": "B07", "group": "email", "level": "blind", "text": "이메일 주소를 잘못 적었네요 ㅠ user01@example.com 말고 user02@example.com 맞습니다!", "gold": {"email": ["user01@example.com", "user02@example.com"]}}
+{"id": "B08", "group": "email", "level": "blind", "text": "보도자료 요청은 <press@example.org>로 주세요.", "gold": {"email": ["press@example.org"]}}
+{"id": "B09", "group": "email", "level": "blind", "text": "Please contact JOHN.DOE@EXAMPLE.COM for English support.", "gold": {"email": ["JOHN.DOE@example.com"]}}
+{"id": "B10", "group": "email", "level": "blind", "text": "환불 요청은 refund@example.co.kr 로 보내시고 금액은 35,000원입니다.", "gold": {"email": ["refund@example.co.kr"], "money": ["35000 KRW"]}}
+{"id": "B11", "group": "phone", "level": "blind", "text": "배송 문의는 010-3847-2915로 연락 주세요.", "gold": {"phone": ["010-3847-2915"]}}
+{"id": "B12", "group": "phone", "level": "blind", "text": "고객센터 1588-4321 (평일 09:00~18:00) 또는 02-765-4321로 전화 주세요.", "gold": {"phone": ["1588-4321", "02-765-4321"]}}
+{"id": "B13", "group": "phone", "level": "blind", "text": "제 번호 01098765432 입니다", "gold": {"phone": ["010-9876-5432"]}}
+{"id": "B14", "group": "phone", "level": "blind", "text": "해외에서 거시는 분은 +82-10-5521-7734 로 연락하세요.", "gold": {"phone": ["010-5521-7734"]}}
+{"id": "B15", "group": "phone", "level": "blind", "text": "본사 031)456-7890, 팩스 031-456-7891", "gold": {"phone": ["031-456-7890", "031-456-7891"]}}
+{"id": "B16", "group": "phone", "level": "blind", "text": "010.4417.2290 으로 문자 주세요~", "gold": {"phone": ["010-4417-2290"]}}
+{"id": "B17", "group": "phone", "level": "blind", "text": "인터넷 전화 070-8123-4567번으로 걸어주세요.", "gold": {"phone": ["070-8123-4567"]}}
+{"id": "B18", "group": "phone", "level": "blind", "text": "서울 사무실은 +82 2 3456 7890 (Seoul office) 입니다.", "gold": {"phone": ["02-3456-7890"]}}
+{"id": "B19", "group": "phone", "level": "blind", "text": "연락처: 010 6633 1180, 메일 kim@example.com", "gold": {"phone": ["010-6633-1180"], "email": ["kim@example.com"]}}
+{"id": "B20", "group": "phone", "level": "blind", "text": "대표번호는 1644-0098이고, 2025년 1월 2일부터 1800-7788로 변경됩니다.", "gold": {"phone": ["1644-0098", "1800-7788"], "date": ["2025-01-02"]}}
+{"id": "B21", "group": "date", "level": "blind", "text": "결제일은 2025-03-15입니다.", "gold": {"date": ["2025-03-15"]}}
+{"id": "B22", "group": "date", "level": "blind", "text": "2024년 12월 31일까지 신청하신 분께 혜택을 드립니다.", "gold": {"date": ["2024-12-31"]}}
+{"id": "B23", "group": "date", "level": "blind", "text": "행사 기간: 2025.4.1 ~ 2025.4.30", "gold": {"date": ["2025-04-01", "2025-04-30"]}}
+{"id": "B24", "group": "date", "level": "blind", "text": "다음 정기점검은 2025/07/09(수) 02:00부터 진행됩니다.", "gold": {"date": ["2025-07-09"]}}
+{"id": "B25", "group": "date", "level": "blind", "text": "생년월일을 1990년 2월 30일로 입력하셨는데 1990년 2월 3일이 맞으시죠?", "gold": {"date": ["1990-02-03"]}}
+{"id": "B26", "group": "date", "level": "blind", "text": "3월 15일에 방문 예정이에요.", "gold": {"date": ["--03-15"]}}
+{"id": "B27", "group": "date", "level": "blind", "text": "2024년 2월 29일 주문 건 환불 문의합니다. 금액은 12만 원이었어요.", "gold": {"date": ["2024-02-29"], "money": ["120000 KRW"]}}
+{"id": "B28", "group": "date", "level": "blind", "text": "We will ship on 2025-11-05, 늦어도 11월 7일 도착 예정입니다.", "gold": {"date": ["2025-11-05", "--11-07"]}}
+{"id": "B29", "group": "date", "level": "blind", "text": "변경된 약관은 2026. 1. 5.부터 적용됩니다.", "gold": {"date": ["2026-01-05"]}}
+{"id": "B30", "group": "date", "level": "blind", "text": "접수일은 2025년3월12일, 처리 완료는 2025년 03월 14일입니다.", "gold": {"date": ["2025-03-12", "2025-03-14"]}}
+{"id": "B31", "group": "money", "level": "blind", "text": "이번 달 이용료는 50,000원입니다.", "gold": {"money": ["50000 KRW"]}}
+{"id": "B32", "group": "money", "level": "blind", "text": "보증금 5만 원, 월세 45만원으로 계약했습니다.", "gold": {"money": ["50000 KRW", "450000 KRW"]}}
+{"id": "B33", "group": "money", "level": "blind", "text": "전세금 1억 2천만원 중 잔금은 3천만 원입니다.", "gold": {"money": ["120000000 KRW", "30000000 KRW"]}}
+{"id": "B34", "group": "money", "level": "blind", "text": "The subscription costs $9.99 per month, 연간 결제 시 $99.", "gold": {"money": ["9.99 USD", "99 USD"]}}
+{"id": "B35", "group": "money", "level": "blind", "text": "해외 배송비 30달러가 추가로 청구됐어요", "gold": {"money": ["30 USD"]}}
+{"id": "B36", "group": "money", "level": "blind", "text": "환불 금액 ₩15,800 은 3영업일 내 입금됩니다.", "gold": {"money": ["15800 KRW"]}}
+{"id": "B37", "group": "money", "level": "blind", "text": "총 결제 금액: 1,234,500원 (VAT 포함)", "gold": {"money": ["1234500 KRW"]}}
+{"id": "B38", "group": "money", "level": "blind", "text": "유럽 매장 가격은 €120 인데 국내가는 189,000원이네요.", "gold": {"money": ["120 EUR", "189000 KRW"]}}
+{"id": "B39", "group": "money", "level": "blind", "text": "2만5천원짜리 쿠폰을 받았어요", "gold": {"money": ["25000 KRW"]}}
+{"id": "B40", "group": "money", "level": "blind", "text": "주문번호 A1123-0042 결제금액 32,000원, 문의 010-7712-3049", "gold": {"money": ["32000 KRW"], "phone": ["010-7712-3049"]}}
+{"id": "B41", "group": "url", "level": "blind", "text": "자세한 내용은 https://www.example.com/notice/123 에서 확인하세요.", "gold": {"url": ["https://www.example.com/notice/123"]}}
+{"id": "B42", "group": "url", "level": "blind", "text": "www.example.co.kr에 접속하시면 됩니다.", "gold": {"url": ["http://www.example.co.kr/"]}}
+{"id": "B43", "group": "url", "level": "blind", "text": "신청 페이지: https://Event.Example.ORG/apply?id=42&ref=sms.", "gold": {"url": ["https://event.example.org/apply?id=42&ref=sms"]}}
+{"id": "B44", "group": "url", "level": "blind", "text": "공지 링크(https://example.net/faq#refund)를 참고해 주세요.", "gold": {"url": ["https://example.net/faq#refund"]}}
+{"id": "B45", "group": "url", "level": "blind", "text": "HTTP://EXAMPLE.COM 이 안 열려요", "gold": {"url": ["http://example.com/"]}}
+{"id": "B46", "group": "url", "level": "blind", "text": "앱 다운로드는 https://m.example.com/app, 문의는 help@example.com 으로 주세요.", "gold": {"url": ["https://m.example.com/app"], "email": ["help@example.com"]}}
+{"id": "B47", "group": "url", "level": "blind", "text": "결제 오류 시 http://pay.example.net:8080/retry?order=7781 로 다시 시도해 주세요!", "gold": {"url": ["http://pay.example.net:8080/retry?order=7781"]}}
+{"id": "B48", "group": "url", "level": "blind", "text": "두 사이트 비교해봤는데 https://a.example.com/plan 은 월 9,900원이고 https://b.example.com/plan 은 월 12,000원이에요.", "gold": {"url": ["https://a.example.com/plan", "https://b.example.com/plan"], "money": ["9900 KRW", "12000 KRW"]}}
+{"id": "B49", "group": "url", "level": "blind", "text": "링크 남겨요 → https://example.org/events/spring/schedule", "gold": {"url": ["https://example.org/events/spring/schedule"]}}
+{"id": "B50", "group": "url", "level": "blind", "text": "Check out www.example.com/sale!! 오늘만 20% 할인", "gold": {"url": ["http://www.example.com/sale"]}}

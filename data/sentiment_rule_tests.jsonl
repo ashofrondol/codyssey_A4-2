@@ -1,0 +1,35 @@
+{"id": "R01", "category": "기본", "text": "이 영화 정말 좋다", "label": 1}
+{"id": "R02", "category": "기본", "text": "배우들 연기가 훌륭했다", "label": 1}
+{"id": "R03", "category": "기본", "text": "스토리가 지루하고 유치하다", "label": 0}
+{"id": "R04", "category": "기본", "text": "최악의 영화", "label": 0}
+{"id": "R05", "category": "기본", "text": "음식이 맛있어요", "label": 1}
+{"id": "R06", "category": "기본", "text": "배송이 느려서 실망했어요", "label": 0}
+{"id": "N01", "category": "부정어", "text": "좋지 않다", "label": 0}
+{"id": "N02", "category": "부정어", "text": "안 좋아요", "label": 0}
+{"id": "N03", "category": "부정어", "text": "이 식당은 정말 맛있지 않았어요", "label": 0}
+{"id": "N04", "category": "부정어", "text": "재미가 없다", "label": 0}
+{"id": "N05", "category": "부정어", "text": "감동이 없는 영화", "label": 0}
+{"id": "N06", "category": "부정어", "text": "기분이 나쁘지 않았다", "label": 1}
+{"id": "N07", "category": "부정어", "text": "생각보다 지루하지 않아요", "label": 1}
+{"id": "N08", "category": "부정어", "text": "추천하지 않습니다", "label": 0}
+{"id": "N09", "category": "부정어", "text": "좋은 영화가 아니다", "label": 0}
+{"id": "N10", "category": "부정어", "text": "끝까지 재미있지 못했다", "label": 0}
+{"id": "N11", "category": "부정어", "text": "실망스럽지 않은 결말", "label": 1}
+{"id": "N12", "category": "부정어", "text": "서비스가 친절하지 않네요", "label": 0}
+{"id": "I01", "category": "강조어", "text": "매우 좋다", "base": "좋다", "label": 1}
+{"id": "I02", "category": "강조어", "text": "정말 재미있다", "base": "재미있다", "label": 1}
+{"id": "I03", "category": "강조어", "text": "너무 지루하다", "base": "지루하다", "label": 0}
+{"id": "I04", "category": "강조어", "text": "진짜 최악이다", "base": "최악이다", "label": 0}
+{"id": "I05", "category": "강조어", "text": "완전 감동적이었다", "base": "감동적이었다", "label": 1}
+{"id": "I06", "category": "강조어", "text": "개꿀잼", "base": "꿀잼", "label": 1}
+{"id": "I07", "category": "강조어", "text": "엄청 실망했다", "base": "실망했다", "label": 0}
+{"id": "I08", "category": "강조어", "text": "아주 훌륭한 연기", "base": "훌륭한 연기", "label": 1}
+{"id": "W01", "category": "약화어", "text": "조금 지루했다", "base": "지루했다", "label": 0, "expect": "weaker"}
+{"id": "W02", "category": "약화어", "text": "좀 아쉽다", "base": "아쉽다", "label": 0, "expect": "weaker"}
+{"id": "W03", "category": "약화어", "text": "약간 좋았다", "base": "좋았다", "label": 1, "expect": "weaker"}
+{"id": "D01", "category": "이중 부정", "text": "영화가 재미없는 건 아니야", "label": 1}
+{"id": "D02", "category": "이중 부정", "text": "나쁜 건 아니다", "label": 1}
+{"id": "D03", "category": "이중 부정", "text": "지루하지 않은 건 아니었다", "label": 0}
+{"id": "D04", "category": "이중 부정", "text": "좋은 건 아니다", "label": 0}
+{"id": "D05", "category": "이중 부정", "text": "연기가 엉성한 게 아니라서 다행", "label": 1}
+{"id": "D06", "category": "이중 부정", "text": "감동하지 않을 수 없다", "label": 1}
