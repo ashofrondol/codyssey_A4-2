@@ -50,7 +50,7 @@ requires-dist = [
     { name = "kiwipiepy", specifier = ">=0.20" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "numpy", specifier = ">=1.26" },
-    { name = "pandas", specifier = ">=2.1" },
+    { name = "pandas", specifier = ">=2.2" },
     { name = "scikit-learn", specifier = ">=1.4" },
 ]
 

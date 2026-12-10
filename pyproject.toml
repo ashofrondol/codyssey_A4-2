@@ -7,7 +7,7 @@ dependencies = [
     "kiwipiepy>=0.20",
     "matplotlib>=3.8",
     "numpy>=1.26",
-    "pandas>=2.1",
+    "pandas>=2.2",
     "scikit-learn>=1.4",
 ]
 
