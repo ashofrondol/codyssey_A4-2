@@ -20,6 +20,7 @@
 - [개선 아이디어 및 한계 분석](#개선-아이디어-및-한계-분석)
 - [요구 사항별 위치](#요구-사항별-위치)
 - [명세에서 확인할 점](#명세에서-확인할-점)
+- [관련 논문](#관련-논문)
 - [참고 자료](#참고-자료)
 
 ## 프로젝트 개요
@@ -752,6 +753,130 @@ VADER는 "but 뒤의 절을 더 크게 본다"는 규칙도 기본으로 켜 둔
 | 보너스 2 "동일한 데이터" | "동일한 감성 분석 데이터에서 비교" | 시험 데이터(1,000개)를 같게 하고, TF-IDF 학습 데이터는 `ratings_train`에서 따로 뽑음 | 시험 데이터로 학습하면 비교가 성립하지 않는다 |
 | Python 버전 | "Python 3.10 이상" | `requires-python = ">=3.10"`, 개발·실행은 3.12.16 | Python 3.10.22 + requirements.txt(pandas 2.3.3)로 `pytest` 60개 통과와 `--text` 예시 출력(-3, 부정)을 확인했다 (`uv run --isolated --python 3.10 --with-requirements requirements.txt --with pytest python -m pytest`) |
 
+## 관련 논문
+
+이 저장소가 쓰는 방법의 원전이다. 원문(PDF, 스캔본, 저장소 설명 파일)을 직접 내려받아 텍스트를 뽑은 뒤, 아래 인용문이 원문에 있는지 확인했다(줄바꿈 하이픈과 스캔 인식 오타만 정리했고, 정리한 곳은 따로 적었다). 따옴표 안은 원문이고, 괄호 안은 위치다. → 뒤는 쉬운 말 풀이와 이 저장소 결과와의 연결이다. 개념을 처음부터 숫자로 설명한 내용은 [STUDY.md](STUDY.md) 14~17절에 있다.
+
+| 방법 | 코드 | 원전 | 원문 확인 |
+|---|---|---|---|
+| 정규식 = 유한 오토마타 | `src/extractor.py`의 정규식 전부 | Kleene 1951 | 확인 (RAND 메모 스캔본) |
+| 정규식 검색 알고리즘 | 파이썬 `re` (비교 대상) | Thompson 1968 | 확인 (학회지 스캔본) |
+| 리뷰 감성 사전, 대상별 의견 요약 | `src/sentiment.py`, `src/aspect.py` | Hu & Liu 2004 | 확인 |
+| 사람이 고른 단어 목록 vs 기계 학습 | 보너스 2 (`src/evaluate_bonus.py`) | Pang, Lee & Vaithyanathan 2002 | 확인 |
+| 사전 + 부정어·강조어·`but` 규칙 | `SentimentAnalyzer.apply_rules()`, VADER 비교 | Hutto & Gilbert 2014 | 확인 |
+| 부정어를 뒤집기 vs 옮기기 | `SentimentAnalyzer.apply_rules()` | Taboada 외 2011 | 확인 |
+| 대상별 감성 과제 정의 | `src/aspect.py` | Pontiki 외 2014 | 확인 |
+| KNU 한국어 감성사전 | `load_knu()` | 박상민 외 2018 | 확인 (초록) |
+| Kiwi 형태소 분석기 | `SentimentAnalyzer.tokenize()` | 이민철 2024 | 확인 (초록) |
+| NSMC 데이터 | `src/data_prep.py` | Lucy Park (논문 아님, 저장소 설명) | 확인 |
+| 카드번호 검증 숫자 | `privacy.luhn_ok()` | Luhn 1960 (미국 특허) | 확인 (특허 스캔본) |
+
+#### 원 논문에서: Kleene (1951), "Representation of Events in Nerve Nets and Finite Automata"
+
+**S. C. Kleene, RAND Research Memorandum RM-704, 1951.** (1956년 *Automata Studies*에 다시 실림. 공식 페이지: [RAND](https://www.rand.org/pubs/research_memoranda/RM704.html). 확인한 것은 RM-704 스캔본이며, 인식 오타 "oan" → "can"을 고쳤다)
+
+> "Our objective is to show that all and only regular events can be represented by nerve nets or finite automata." (p.46, 7.1절)
+
+→ "정규(regular)"라는 이름이 여기서 나왔다. Kleene는 "상태 개수가 정해진 기계(유한 오토마타)가 알아볼 수 있는 모양"이 곧 "정규식으로 적을 수 있는 모양"이라는 것을 보였다. 과제의 질문 "규칙으로 언어를 정의할 수 있는가?"에 대한 수학적인 답이기도 하다. 이메일·전화·날짜처럼 **모양이 유한한 규칙으로 닫혀 있는 정보**는 정규식으로 정의할 수 있고, 실제로 블라인드 정밀도가 1.000이었다. 반대로 괄호 짝처럼 끝없이 세야 하는 모양은 정의할 수 없다([STUDY 14절](STUDY.md#14-정규식-엔진은-글자를-어떻게-따라가나)).
+
+#### 원 논문에서: Thompson (1968), "Regular expression search algorithm"
+
+**K. Thompson, Communications of the ACM, vol. 11, no. 6, pp. 419–422, 1968.** ([DOI](https://doi.org/10.1145/363347.363387). 확인한 것은 학회지 쪽을 스캔한 [제3자 사본](https://incoherency.co.uk/interest/regex.pdf))
+
+> "Previous search algorithms involve backtracking when a partially successful search path fails." (p.419)
+
+> "each character in the text to be searched is examined in sequence against a list of all possible current characters." (p.419)
+
+→ 정규식 엔진이 글자를 따라가는 방법은 두 가지다. 실패하면 갈림길로 **되돌아가는** 방법과, "지금 가능한 상태 목록"을 들고 **한 글자씩 앞으로만** 가는 방법이다. Thompson은 뒤의 방법을 썼다. 파이썬 `re`는 앞의 방법이라, `(a+)+b` 같은 패턴은 글자 하나가 늘 때마다 시간이 약 2배가 된다(직접 잰 값은 [STUDY 14절](STUDY.md#14-정규식-엔진은-글자를-어떻게-따라가나)). 이 저장소의 정규식에는 반복 안의 반복이 없어서 다섯 패턴을 모두 돌려도 문장당 0.04~0.19ms다([직접 잰 결과](#직접-잰-결과)).
+
+#### 원 논문에서: Hu & Liu (2004), "Mining and Summarizing Customer Reviews"
+
+**M. Hu, B. Liu, Proc. KDD 2004, pp. 168–177.** (확인한 사본: [저자 사본](https://www.cs.uic.edu/~liub/publications/kdd04-revSummary.pdf))
+
+> "In general, adjectives share the same orientation as their synonyms and opposite orientations as their antonyms." (p.172)
+
+→ 좋다·나쁘다처럼 확실한 형용사 30개를 씨앗으로 두고, 사전(WordNet)에서 비슷한 말은 같은 방향, 반대말은 반대 방향으로 퍼뜨려 감성 사전을 키웠다. 이 저장소의 **KNU 어근 보강**(같은 어근의 활용형이 모두 같은 방향일 때만 어근을 추가해 4,215개를 늘림)도 "이미 아는 말에서 방향을 물려받는다"는 같은 생각이다.
+
+> "In general, we use the dominant orientation of the opinion words in the sentence to determine the orientation of the sentence." (p.173)
+
+→ 문장의 감성 = 긍정 단어와 부정 단어 중 더 많은 쪽. 이 저장소의 "사전 점수의 합"과 같은 출발점이다. 논문은 긍정·부정 단어 수가 같을 때를 따로 다루는데(p.174), 이 저장소는 그 경우를 **복합**으로 표시한다([복합·중립 감성 출력 정책](#복합중립-감성-출력-정책)). 논문 제목의 "요약"은 리뷰 전체가 아니라 **제품의 기능(feature)별로** 긍정·부정을 모으는 것이고, 이것이 [보너스 3](#보너스-3-대상별-감성)의 대상별 감성의 원형이다.
+
+#### 원 논문에서: Pang, Lee & Vaithyanathan (2002), "Thumbs up? Sentiment Classification using Machine Learning Techniques"
+
+**B. Pang, L. Lee, S. Vaithyanathan, Proc. EMNLP 2002, pp. 79–86.** (확인한 사본: [ACL Anthology](https://aclanthology.org/W02-1011.pdf))
+
+> "it might suffice to simply produce a list of such words by introspection and rely on them alone to classify the texts." (p.80)
+
+→ "감성 단어 목록만 있으면 되지 않을까?"라는 가설을 시험했다. 대학원생 두 명이 고른 단어 목록으로 영화 리뷰를 분류하니 정확도가 58%, 64%였고, 긍정·부정 단어 수가 같아 가를 수 없는 리뷰(동점)가 75%, 39%나 됐다(p.81, 그림 1). 같은 데이터에서 기계 학습은 이 목록들을 넘었다. 이 저장소도 같은 모양이다. 사전 10,613개짜리 규칙의 정확도는 0.596이고 리뷰의 23.6%를 판정하지 못했으며, TF-IDF는 학습 데이터 100개(0.663)부터 규칙을 앞섰다([보너스 2](#보너스-2-규칙-vs-tf-idf)).
+
+> "we added the tag NOT to every word between a negation word ("not", "isn't", "didn't", etc.) and the first punctuation mark following the negation word." (p.83)
+
+→ 기계 학습에서도 부정어는 따로 처리했다. 부정어부터 **다음 문장 부호까지**를 부정 범위로 본 것이다. 이 저장소의 부정어 규칙도 "쉼표·마침표·`~지만`을 넘어가지 않는다"는 경계를 둔다([부정어, 강조어, 이중 부정](#부정어-강조어-이중-부정)). 논문은 또 앞에서 칭찬을 늘어놓고 끝에서 뒤집는 "기대를 뒤집는(thwarted expectations)" 리뷰를 단어 세기의 대표적인 실패로 들었다(p.85). 이 저장소에서 같은 모양의 예는 [STUDY 17절](STUDY.md#17-사전-점수가-문맥을-못-보는-곳)에 있다.
+
+#### 원 논문에서: Hutto & Gilbert (2014), "VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text"
+
+**C. J. Hutto, E. Gilbert, Proc. ICWSM 2014, pp. 216–225.** (확인한 사본: [AAAI](https://ojs.aaai.org/index.php/ICWSM/article/view/14550))
+
+> "Degree modifiers (also called intensifiers, booster words, or degree adverbs) impact sentiment intensity by either increasing or decreasing the intensity." (p.221, 3.2절)
+
+> "By examining the tri-gram preceding a sentiment-laden lexical feature, we catch nearly 90% of cases where negation flips the polarity of the text." (p.221, 3.2절)
+
+→ VADER는 영어 사전 약 7,500개(-4 ~ +4)에 규칙 다섯 개(느낌표, 대문자, 강조어, `but`, 부정어)를 얹은 도구다. 이 과제의 구조(사전 10,613개, -3 ~ +3, 부정어·강조어·이중 부정)와 같다. 부정어의 범위를 "감성 단어 앞 세 단어"로 정한 것도 이 저장소가 "한 어절 앞(`않다`), 두 어절 앞(`아니다`), 세 어절 앞(이중 부정)"으로 정한 것과 같은 종류의 결정이다. 범위를 고정 길이로 정하면 "재미 **더럽게** 없다"처럼 사이에 낀 말에 부정어가 걸리는 실패가 생긴다([오분류 1](#감성-분석-오분류-404건-중-15건-분석)). VADER의 `but` 규칙과 같은 역접 강조 규칙은 이 저장소에서 dev 이득이 없어 껐다(0.593 → 0.593).
+
+#### 원 논문에서: Taboada 외 (2011), "Lexicon-Based Methods for Sentiment Analysis"
+
+**M. Taboada, J. Brooke, M. Tofiloski, K. Voll, M. Stede, Computational Linguistics, vol. 37, no. 2, pp. 267–307, 2011.** (확인한 사본: [ACL Anthology](https://aclanthology.org/J11-2001.pdf))
+
+> "Instead of changing the sign, the SO value is shifted toward the opposite polarity by a fixed amount (in our current implementation, 4)." (p.277, 2.4절)
+
+> "Not very good, for instance, comes out more negative than not good." (p.277, 2.4절)
+
+→ 부정어를 **부호 뒤집기**(×(-1))로 처리하면 강한 말의 부정이 지나치게 세진다. 이 저장소에서 "명작은 아니다"는 (+3) × (-1) = **-3**으로 "졸작"(-3)과 같은 점수가 된다(실행해서 확인). 논문은 그래서 반대쪽으로 정해진 만큼만 **옮기는** 방법을 썼다(그 논문의 -5 ~ +5 척도에서 "not good" = 3 − 4 = −1). 두 번째 문장은 강조어와 뒤집기가 만나는 문제다. 이 저장소의 "정말 맛있지 않았어요"(-3)가 "맛있지 않았어요"(-2)보다 더 부정적인 것이 바로 이 경우인데, 명세 예시가 이 계산(-3)을 요구하므로 그대로 따랐다. 숫자 비교는 [STUDY 17절](STUDY.md#17-사전-점수가-문맥을-못-보는-곳)에 있다.
+
+#### 원 논문에서: Pontiki 외 (2014), "SemEval-2014 Task 4: Aspect Based Sentiment Analysis"
+
+**M. Pontiki, D. Galanis, J. Pavlopoulos, H. Papageorgiou, I. Androutsopoulos, S. Manandhar, Proc. SemEval 2014, pp. 27–35.** (확인한 사본: [ACL Anthology](https://aclanthology.org/S14-2004.pdf))
+
+> "The conflict label applies when both positive and negative sentiment is expressed about an aspect term" (p.28, 2절)
+
+> "For example, in "Delicious but expensive", the aspect categories FOOD and PRICE are not instantiated through specific aspect terms" (p.28, 2절)
+
+→ 대상별 감성을 공동 과제로 정의한 논문이다. 대상 하나에 칭찬과 불만이 함께 있으면 따로 "conflict" 레이블을 둔다. 이 저장소가 문장 전체에 대해 **복합** 레이블을 둔 것과 같은 생각이다. 두 번째 문장은 "맛있지만 비싸다"처럼 대상 명사(음식, 가격)가 **문장에 없어도** 형용사만으로 대상을 알 수 있다는 뜻이다. 이 저장소의 `aspect.py`는 대상 **명사**를 찾아야 대상을 정한다. 그래서 "맛있지만 비싸요"를 넣으면 대상을 못 찾고 `전체` 하나로 묶어 +2 − 2 = 0(중립)을 낸다(실행해서 확인). 대상 명사가 있는 "음식은 맛있는데 가격이 비싸요"는 음식 긍정, 가격 부정으로 나누고, 대상별 테스트 15문장에서 (대상, 감성) 쌍 28/29를 맞혔다.
+
+#### 원 논문에서: 박상민 외 (2018), "Bi-LSTM 기반의 한국어 감성사전 구축 방안"
+
+**박상민, 나철원, 최민성, 이다희, 온병원, 지능정보연구, 24(4), pp. 219–240, 2018.** ([DOI](http://dx.doi.org/10.13088/jiis.2018.24.4.219). 확인한 사본: [KoreaScience](https://koreascience.kr/article/JAKO201810866004042.page))
+
+> "'슬프다'라는 감성 어휘는 일반적으로 부정의 의미를 나타내지만 영화 도메인에 적용되었을 경우 부정의 의미를 나타내지 않는다." (p.219, 초록)
+
+→ KNU 사전을 만든 사람들도 "분야마다 사전을 고쳐 써야 한다"고 적었다. KNU 사전은 표준국어대사전 뜻풀이를 긍정·부정으로 분류해 만든 **분야를 가리지 않는(범용) 사전**이고, 초록에 따르면 14,843개 어휘다(이 저장소가 받은 `SentiWord_info.json`에는 14,854개 항목이 있다). 이 저장소는 dev에서 `슬프다`가 틀린 쪽으로 7번, 맞는 쪽으로 1번 걸린 것을 보고 -2를 +1로 바꿨다. 논문이 든 예와 같은 단어다.
+
+#### 원 논문에서: 이민철 (2024), "Kiwi: 통계적 언어 모델과 Skip-Bigram을 이용한 한국어 형태소 분석기 구현"
+
+**이민철, Korean Journal of Digital Humanities, 1(1), pp. 109–136, 2024.** ([DOI](https://doi.org/10.23287/KJDH.2024.1.1.6))
+
+> "한국어 형태소 분석 시 모델이 마주하는 어려움 중 하나는 모호성이다." (p.109, 초록)
+
+→ 같은 글자 덩어리를 여러 방식으로 자를 수 있어서, 분석기는 앞뒤 문맥을 보고 하나를 고른다. 그래서 같은 말도 문맥에 따라 다르게 잘린다. 이 저장소에서 "영화가 재미없는 건 아니야"는 `재미` + `없`으로 잘려 +1이 되지만, 앞의 "영화가"를 빼면 `재미없`이 한 낱말로 잘려 +0.5가 된다([부정어, 강조어, 이중 부정](#부정어-강조어-이중-부정)). 초록은 한계로 미등록어(사전에 없는 말) 처리를 들었는데, 신조어가 많은 영화 리뷰에서 감성 규칙이 형태소 분석 결과에 묶이는 이유이기도 하다.
+
+#### 데이터 출처에서: NSMC (Naver Sentiment Movie Corpus)
+
+**Lucy Park, Naver sentiment movie corpus v1.0.** (확인한 원문: [저장소 README](https://github.com/e9t/nsmc))
+
+> "Neutral reviews (originally reviews of ratings 5-8) are excluded" (Characteristics 절)
+
+→ NSMC는 별점 1~4점을 부정, 9~10점을 긍정으로 붙이고 5~8점 리뷰는 **빼고** 만들었다. 긍정·부정이 같은 수라 아무렇게나 찍어도 정확도 0.5다. 그래서 정답에 "중립"이 없고, 이 저장소는 점수 0(중립)을 오답으로 센다([명세에서 확인할 점](#명세에서-확인할-점)). 애매한 중간 점수 리뷰가 빠져 있으므로 실제 서비스 리뷰보다 쉬운 데이터라는 점도 기억해야 한다.
+
+#### 원 논문에서: Luhn (1960), "Computer for Verifying Numbers"
+
+**H. P. Luhn, US Patent 2,950,048, 1960년 8월 23일 등록 (1954년 출원).** (확인한 사본: [Google Patents](https://patents.google.com/patent/US2950048A/en) 특허 스캔본. 스캔 원문의 오타 "origianl"을 "original"로 고쳤다)
+
+> "it often happens that an error occurs by transposing two of the digits." (2단)
+
+> "The substitute digit equals twice the original digit plus an end around carry" (2단)
+
+→ Luhn 검사는 원래 **옮겨 적을 때 이웃한 두 숫자의 순서를 바꾸는 실수**를 잡으려고 만든 손으로 돌리는 계산기였다. 숫자를 그냥 더하면 순서를 바꿔도 합이 같아서 못 잡으므로, 한 자리 건너 2배(두 자리가 되면 두 자리를 더함 = 9를 뺌)를 한다. 특허의 예 `4872148`에 검증 숫자 4를 붙인 `48721484`는 이 저장소의 `luhn_ok`도 통과시킨다. 이 저장소는 이 계산을 "16자리 숫자가 카드번호 **모양**인지"를 가리는 데 쓴다(모델명 V10을 걸러냄). 다만 아무 16자리 숫자도 10개 중 1개쯤은 통과한다([STUDY 16절](STUDY.md#16-검증-숫자체크섬-숫자-하나로-오타를-잡는-원리)).
+
 ## 참고 자료
 
 - 과제 명세: [docs/A4-2.pdf](docs/A4-2.pdf)
@@ -760,3 +885,14 @@ VADER는 "but 뒤의 절을 더 크게 본다"는 규칙도 기본으로 켜 둔
 - Kiwi 형태소 분석기: [github.com/bab2min/kiwipiepy](https://github.com/bab2min/kiwipiepy)
 - 예시용 도메인: [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606)
 - Python `re` 문서: [docs.python.org/3/library/re.html](https://docs.python.org/3/library/re.html)
+- 논문과 특허 (원문 확인 여부와 인용은 [관련 논문](#관련-논문) 절)
+  - S. C. Kleene, "Representation of Events in Nerve Nets and Finite Automata," RAND RM-704, 1951 (*Automata Studies*, 1956에 다시 실림)
+  - K. Thompson, "Regular expression search algorithm," Communications of the ACM 11(6), 1968
+  - M. Hu, B. Liu, "Mining and Summarizing Customer Reviews," KDD 2004
+  - B. Pang, L. Lee, S. Vaithyanathan, "Thumbs up? Sentiment Classification using Machine Learning Techniques," EMNLP 2002
+  - C. J. Hutto, E. Gilbert, "VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text," ICWSM 2014
+  - M. Taboada 외, "Lexicon-Based Methods for Sentiment Analysis," Computational Linguistics 37(2), 2011
+  - M. Pontiki 외, "SemEval-2014 Task 4: Aspect Based Sentiment Analysis," SemEval 2014
+  - 박상민 외, "Bi-LSTM 기반의 한국어 감성사전 구축 방안," 지능정보연구 24(4), 2018 (KNU 한국어 감성사전)
+  - 이민철, "Kiwi: 통계적 언어 모델과 Skip-Bigram을 이용한 한국어 형태소 분석기 구현," Korean Journal of Digital Humanities 1(1), 2024
+  - H. P. Luhn, "Computer for Verifying Numbers," US Patent 2,950,048, 1960
