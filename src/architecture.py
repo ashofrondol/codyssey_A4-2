@@ -332,7 +332,8 @@ def draw_tfidf(log=print) -> None:
     ax2.axhline(0.5, color=GRAY, lw=0.6, ls=":")
     ax2.axvline(0, color=GRAY, lw=0.6, ls=":")
     ax2.plot([z], [p], "o", color=RED if p < 0.5 else BLUE, ms=9)
-    ax2.annotate(f"z = {z:+.3f}\np(긍정) = {p:.3f}\n→ {'부정' if p < 0.5 else '긍정'}", (z, p), xytext=(z + 0.6, p + 0.2),
+    # 설명 글은 곡선이 지나지 않는 왼쪽 위 빈 곳에 둔다
+    ax2.annotate(f"z = {z:+.3f}\np(긍정) = {p:.3f}\n→ {'부정' if p < 0.5 else '긍정'}", (z, p), xytext=(-3.9, 0.72),
                  fontsize=10, arrowprops=dict(arrowstyle="->", color=GRAY))
     ax2.set_xlabel("z = (모든 기여도의 합) + 절편")
     ax2.set_ylabel("긍정일 확률")
@@ -418,12 +419,12 @@ if __name__ == "__main__":
     import sys
 
     sys.path.insert(0, str(ROOT))
-    (ROOT / "logs").mkdir(exist_ok=True)
-    with open(ROOT / "logs" / "architecture.log", "w", encoding="utf-8") as f:
+    from main import Tee  # 성공했을 때만 logs/architecture.log 를 바꾸는 로거
 
-        def log(*args):
-            line = " ".join(str(a) for a in args)
-            print(line)
-            f.write(line + "\n")
-
+    log = Tee("architecture")
+    try:
         report(log)
+    except BaseException:
+        log.abort()
+        raise
+    log.close()

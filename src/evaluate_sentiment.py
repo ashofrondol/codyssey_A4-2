@@ -174,9 +174,9 @@ def plot(table: pd.DataFrame, rule_table: pd.DataFrame) -> None:
         bb = ax.bar(x + off, test.loc[names, col].values, w, color=color, label=col)
         ax.bar_label(bb, fmt="%.2f", fontsize=7)
     ax.set_xticks(x, [n.split(" (")[0] for n in names], fontsize=8)
-    ax.set_ylim(0, 1.0)
+    ax.set_ylim(0, 1.12)
     ax.set_title("NSMC 시험 1,000개")
-    ax.legend(fontsize=8, loc="lower right")
+    ax.legend(fontsize=8, loc="upper center", ncol=3, frameon=False)  # 막대와 겹치지 않게 위쪽 빈 곳에
     fig.suptitle("감성 분석: 규칙을 하나씩 더했을 때", fontsize=12)
     save_figure(fig, "sentiment_ablation")
 

@@ -17,7 +17,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score
 
 from src.aspect import analyze_aspects
-from src.data_prep import SEED, balanced_sample, load_labeled, train_pool
+from src.data_prep import SEED, balanced_sample, load_labeled, overlap_stats, train_pool
 from src.evaluate_sentiment import CONFIGS, FINAL, metrics
 from src.plot_style import BLUE, GREEN, ORANGE, plain_ticks, save_figure, setup_style
 from src.privacy import find_pii, mask_text
@@ -82,7 +82,11 @@ def eval_tfidf(log=print) -> pd.DataFrame:
     hybrid = metrics(y_test, p_hybrid)
 
     log("[규칙 vs TF-IDF + 로지스틱 회귀] NSMC 시험 1,000개 (같은 데이터)")
+    ov = overlap_stats()
     log("TF-IDF: 글자 1~3-gram, 학습 데이터는 ratings_train에서 dev를 뺀 나머지에서 긍정·부정 같은 수로 뽑음")
+    log(f"  NSMC는 train·test 파일에 같은 글이 겹친다: 시험 1,000개 중 {ov['test_in_train']}개가 ratings_train에, "
+        f"{ov['test_in_dev']}개가 dev 표본에 똑같이 있다. 그래서 시험·dev 표본과 글이 같은 리뷰 "
+        f"{ov['removed_from_pool']}개를 학습 풀에서 뺐다 (학습 풀 {ov['pool_size']:,}개)")
     log(summary.to_string(float_format=lambda v: f"{v:.3f}"))
     log(f"규칙 기반(학습 데이터 0개): 정확도 {rule['정확도']:.3f}, Macro F1 {rule['Macro F1']:.3f}, 판정률 {rule['판정률']:.3f}, 판정한 것만 정확도 {rule['판정한 것만 정확도']:.3f}")
     log(f"혼합(규칙 판정 + 점수 0이면 TF-IDF 1,000개): 정확도 {hybrid['정확도']:.3f}, Macro F1 {hybrid['Macro F1']:.3f}")

@@ -144,12 +144,13 @@ if __name__ == "__main__":
     import sys
 
     sys.path.insert(0, str(ROOT))
-    with open(ROOT / "logs" / "compare_frameworks.log", "w", encoding="utf-8") as f:
+    from main import Tee  # 성공했을 때만 logs/compare_frameworks.log 를 바꾸는 로거
 
-        def log(*args):
-            line = " ".join(str(a) for a in args)
-            print(line)
-            f.write(line + "\n")
-
+    log = Tee("compare_frameworks")
+    try:
         log(f"# 실제 라이브러리와 비교 ({time.strftime('%Y-%m-%d %H:%M')})")
         report(log)
+    except BaseException:
+        log.abort()
+        raise
+    log.close()
