@@ -21,6 +21,7 @@
 - [요구 사항별 위치](#요구-사항별-위치)
 - [명세에서 확인할 점](#명세에서-확인할-점)
 - [관련 논문](#관련-논문)
+- [방법론 계보: 이 과제의 방법은 어디쯤인가](#방법론-계보-이-과제의-방법은-어디쯤인가)
 - [참고 자료](#참고-자료)
 
 ## 프로젝트 개요
@@ -152,9 +153,10 @@ uv run python main.py --evaluate all
 ```bash
 uv run python -m src.architecture
 uv run --with phonenumbers --with vaderSentiment python -m src.compare_frameworks
+uv run python -m src.plot_lineage
 ```
 
-첫 줄은 [구조와 동작 원리](#구조와-동작-원리)의 그림 4장(`figures/arch_*.png`)과 `logs/architecture.log`를 만든다. 둘째 줄은 비교용 라이브러리를 이번 실행에만 임시로 설치해 [실제 프레임워크와 비교](#실제-프레임워크와-비교)의 수치(`logs/compare_frameworks.log`)를 만든다. 두 명령 모두 위 평가 결과는 바꾸지 않는다.
+첫 줄은 [구조와 동작 원리](#구조와-동작-원리)의 그림 4장(`figures/arch_*.png`)과 `logs/architecture.log`를 만든다. 둘째 줄은 비교용 라이브러리를 이번 실행에만 임시로 설치해 [실제 프레임워크와 비교](#실제-프레임워크와-비교)의 수치(`logs/compare_frameworks.log`)를 만든다. 셋째 줄은 [방법론 계보](#방법론-계보-이-과제의-방법은-어디쯤인가)의 그림(`figures/method_lineage.png`)을 만든다. 세 명령 모두 위 평가 결과는 바꾸지 않는다.
 
 ### 6. 회귀 테스트
 
@@ -190,6 +192,7 @@ codyssey_A4-2/
 │   ├── data_prep.py               # 원본 내려받기, NSMC 표본 뽑기
 │   ├── architecture.py            # 구조와 동작 원리 그림 4장 (실제 예문, 실제 값)
 │   ├── compare_frameworks.py      # 실제 라이브러리(phonenumbers, VADER)와 같은 입력으로 비교
+│   ├── plot_lineage.py            # 방법론 계보 그림 (감성 분석·정보 추출, 연도 축)
 │   └── plot_style.py              # 한글 글꼴, 저장 위치
 ├── data/
 │   ├── extraction_tests.jsonl     # 직접 쓴 정보 추출 테스트 83문장 (정답 포함)
@@ -205,7 +208,7 @@ codyssey_A4-2/
 │   └── raw/                       # 내려받은 원본 (git 제외)
 ├── tests/                         # pytest 회귀 테스트 60개
 ├── logs/                          # 평가 실행 로그와 결과 표
-├── figures/                       # 평가 그림 4장 + 구조 그림 4장(arch_*.png)
+├── figures/                       # 평가 그림 4장 + 구조 그림 4장(arch_*.png) + 계보 그림 1장
 ├── docs/A4-2.pdf                  # 과제 명세
 ├── STUDY.md                       # 개념 공부 노트
 ├── pyproject.toml, uv.lock        # uv 환경
@@ -654,7 +657,7 @@ VADER는 "but 뒤의 절을 더 크게 본다"는 규칙도 기본으로 켜 둔
 | **통계 모델** | TF-IDF + 로지스틱 회귀 (`src/evaluate_bonus.py`, sklearn 사용) | **sklearn Pipeline** 등 같은 도구 | 이 부분은 실제 도구(sklearn)를 그대로 썼다. 실무에서는 `Pipeline`으로 전처리와 모델을 묶고, 교차 검증으로 설정을 고른다. 우리는 기본 설정 하나로 학습 데이터 양만 바꿨다 |
 | **딥러닝 (사전 학습 모델)** | 없음 | **KoBERT, KcELECTRA** 등 한국어 사전 학습 모델 + NSMC로 미세 조정 | 아래 설명 |
 
-**딥러닝 모델은 무엇이 다른가**: 우리 TF-IDF 모델은 "조각마다 가중치 하나"라서 숫자가 약 2만 6천 개다. 조각의 **순서와 문맥**은 보지 않는다("재미 없다"와 "없다 재미"가 같은 조각을 가진다). KoBERT나 KcELECTRA 같은 모델은 층(layer)이 12개쯤 쌓여 있고 숫자(파라미터)가 약 1억 개다. 각 층에서 문장의 모든 단어가 서로를 참고해(어텐션) 뜻을 다시 계산하므로, "더럽게"가 여기서는 "매우"라는 뜻이라는 것처럼 **문맥에 따라 같은 말의 뜻을 다르게** 본다. 만드는 방법도 두 단계다.
+**딥러닝 모델은 무엇이 다른가**: 우리 TF-IDF 모델은 "조각마다 가중치 하나"라서 숫자가 약 2만 6천 개다. 조각의 **순서와 문맥**은 보지 않는다("재미 없다"와 "없다 재미"가 같은 조각을 가진다). KoBERT나 KcELECTRA 같은 모델은 층(layer)이 12개쯤 쌓여 있고 숫자(파라미터)가 약 1억 개다(KoBERT 공식 저장소: 12층, 9,200만 개. BERT 원 논문의 BERT-base: 12층, 1억 1천만 개). 각 층에서 문장의 모든 단어가 서로를 참고해(어텐션) 뜻을 다시 계산하므로, "더럽게"가 여기서는 "매우"라는 뜻이라는 것처럼 **문맥에 따라 같은 말의 뜻을 다르게** 본다. 만드는 방법도 두 단계다.
 
 1. **사전 학습**: 위키백과·뉴스·댓글 같은 라벨 없는 글 수 GB 이상으로 "가려 놓은 단어 맞히기"를 학습한다. 이 단계에서 한국어 자체를 배운다.
 2. **미세 조정**: NSMC 같은 라벨 데이터로 긍정·부정 판정만 추가로 학습한다.
@@ -662,7 +665,7 @@ VADER는 "but 뒤의 절을 더 크게 본다"는 규칙도 기본으로 켜 둔
 | | 규칙 (우리) | TF-IDF + 로지스틱 회귀 (우리, sklearn) | 사전 학습 모델 (KoBERT·KcELECTRA) |
 |---|---|---|---|
 | 필요한 데이터 | 라벨 0개, 사람이 쓴 사전과 규칙 | 라벨 수백~수만 개 | 라벨 없는 대량의 글(사전 학습) + 라벨 수천 개 이상(미세 조정) |
-| NSMC 정확도 | 0.596 (직접 측정) | 0.774 (1,000개) ~ 0.831 (10,000개) (직접 측정) | 0.9 안팎으로 알려져 있음 (각 모델 공개 저장소의 보고 값, 직접 재지 않음) |
+| NSMC 정확도 | 0.596 (직접 측정) | 0.774 (1,000개) ~ 0.831 (10,000개) (직접 측정) | 약 0.90~0.92 (각 모델 공식 저장소 표의 보고 값, NSMC 시험 50,000개 기준, 직접 재지 않음. 모델별 값과 출처는 [NSMC 점수 표](#3-숫자로-본-흐름-sst-2와-nsmc-정확도)) |
 | 속도 | 문장당 약 1~5ms (직접 측정) | 문장당 약 1~9ms (직접 측정) | 1억 개 숫자를 곱해야 해서 훨씬 느리고, 보통 GPU를 쓴다 |
 | 설명 가능성 | 높음: "맛있다 +2 × 않 (−1) × 정말 1.5" | 중간: 조각별 기여도를 볼 수 있음 ([그림](#3-tf-idf--로지스틱-회귀-보너스-2-글자-조각마다-가중치를-곱해-더하고-확률로-바꾼다)) | 낮음: 1억 개 숫자의 계산을 사람이 따라갈 수 없다 |
 | 고치는 방법 | 사전 한 줄, 규칙 하나 | 데이터를 더 모아 다시 학습 | 데이터를 더 모아 다시 미세 조정 |
@@ -763,6 +766,8 @@ VADER는 "but 뒤의 절을 더 크게 본다"는 규칙도 기본으로 켜 둔
 | 정규식 검색 알고리즘 | 파이썬 `re` (비교 대상) | Thompson 1968 | 확인 (학회지 스캔본) |
 | 리뷰 감성 사전, 대상별 의견 요약 | `src/sentiment.py`, `src/aspect.py` | Hu & Liu 2004 | 확인 |
 | 사람이 고른 단어 목록 vs 기계 학습 | 보너스 2 (`src/evaluate_bonus.py`) | Pang, Lee & Vaithyanathan 2002 | 확인 |
+| TF-IDF의 IDF (드문 말에 큰 가중치) | 보너스 2 `TfidfVectorizer` (`src/evaluate_bonus.py`) | Spärck Jones 1972 | 확인 (2004년 재수록본) |
+| 로지스틱 회귀 (점수 → 확률) | 보너스 2 `LogisticRegression` | Cox 1958 | 원문 확인 못 함 (유료 학술지). [scikit-learn 문서](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)로 동작만 확인 |
 | 사전 + 부정어·강조어·`but` 규칙 | `SentimentAnalyzer.apply_rules()`, VADER 비교 | Hutto & Gilbert 2014 | 확인 |
 | 부정어를 뒤집기 vs 옮기기 | `SentimentAnalyzer.apply_rules()` | Taboada 외 2011 | 확인 |
 | 대상별 감성 과제 정의 | `src/aspect.py` | Pontiki 외 2014 | 확인 |
@@ -812,6 +817,14 @@ VADER는 "but 뒤의 절을 더 크게 본다"는 규칙도 기본으로 켜 둔
 > "we added the tag NOT to every word between a negation word ("not", "isn't", "didn't", etc.) and the first punctuation mark following the negation word." (p.83)
 
 → 기계 학습에서도 부정어는 따로 처리했다. 부정어부터 **다음 문장 부호까지**를 부정 범위로 본 것이다. 이 저장소의 부정어 규칙도 "쉼표·마침표·`~지만`을 넘어가지 않는다"는 경계를 둔다([부정어, 강조어, 이중 부정](#부정어-강조어-이중-부정)). 논문은 또 앞에서 칭찬을 늘어놓고 끝에서 뒤집는 "기대를 뒤집는(thwarted expectations)" 리뷰를 단어 세기의 대표적인 실패로 들었다(p.85). 이 저장소에서 같은 모양의 예는 [STUDY 17절](STUDY.md#17-사전-점수가-문맥을-못-보는-곳)에 있다.
+
+#### 원 논문에서: Spärck Jones (1972), "A statistical interpretation of term specificity and its application in retrieval"
+
+**K. Spärck Jones, Journal of Documentation, vol. 28, no. 1, pp. 11–21, 1972.** (2004년 같은 학술지 60(5), pp. 493–502에 다시 실림. 확인한 사본: [City, University of London에 올라온 재수록본](https://www.staff.city.ac.uk/~sbrp622/idfpapers/ksj_orig.pdf))
+
+> "matches on less frequent, more specific, terms are of greater value than matches on frequent terms." (초록)
+
+→ TF-IDF의 "IDF" 부분의 원전이다. 원래는 도서관 검색에서 "질문과 문서가 같은 단어를 공유할 때, 흔한 단어(예: '영화')보다 드문 단어(예: '졸작')가 겹치는 쪽이 더 값지다"는 생각이었다. 어떤 말이 전체 글 중 몇 개에 나오는지 세어서, 드물수록 큰 가중치를 준다. 이 저장소의 보너스 2는 같은 계산을 단어 대신 **글자 1~3개 조각**(`char_wb`)에 쓴다. 띄어쓰기를 안 하거나 오타가 섞인 리뷰도 조각 단위로는 겹치는 부분이 생겨서, 사전에 단어가 없어 규칙이 판정을 못 한 리뷰도 점수를 받는다. 그 결과 판정률이 0.764(규칙)에서 1.000(TF-IDF)이 됐다([보너스 2](#보너스-2-규칙-vs-tf-idf)).
 
 #### 원 논문에서: Hutto & Gilbert (2014), "VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text"
 
@@ -877,6 +890,151 @@ VADER는 "but 뒤의 절을 더 크게 본다"는 규칙도 기본으로 켜 둔
 
 → Luhn 검사는 원래 **옮겨 적을 때 이웃한 두 숫자의 순서를 바꾸는 실수**를 잡으려고 만든 손으로 돌리는 계산기였다. 숫자를 그냥 더하면 순서를 바꿔도 합이 같아서 못 잡으므로, 한 자리 건너 2배(두 자리가 되면 두 자리를 더함 = 9를 뺌)를 한다. 특허의 예 `4872148`에 검증 숫자 4를 붙인 `48721484`는 이 저장소의 `luhn_ok`도 통과시킨다. 이 저장소는 이 계산을 "16자리 숫자가 카드번호 **모양**인지"를 가리는 데 쓴다(모델명 V10을 걸러냄). 다만 아무 16자리 숫자도 10개 중 1개쯤은 통과한다([STUDY 16절](STUDY.md#16-검증-숫자체크섬-숫자-하나로-오타를-잡는-원리)).
 
+## 방법론 계보: 이 과제의 방법은 어디쯤인가
+
+> **이 절에서 알 수 있는 것**: 이 과제가 푸는 두 문제(감성 분석, 정보 추출)를 예전에는 어떻게 풀었고 지금은 어떻게 푸는지, 이 과제의 정규식·감성 사전·TF-IDF가 그 흐름의 어디에 있는지, 그리고 이 과제에서 실패한 부분을 뒤의 연구가 어떻게 풀려고 했는지.
+
+![방법론 계보](figures/method_lineage.png)
+
+*그림: 위 (가)는 감성 분석, 아래 (나)는 정보 추출이다. 가로축은 발표 연도이고, 2000년 이후는 방법이 많아 1년을 약 4배 너비로 그렸다. 글상자가 겹치지 않게 가로 위치를 몇 년씩 옮긴 것이 있으니(예: Luhn, Thompson, Kim), 정확한 연도는 상자 안 숫자를 본다. 빨간 테두리 + 빨간 글씨가 이 과제가 직접 쓰는 방법이다. 실선 화살표는 앞 방법을 직접 고치거나 넓힌 관계, 점선은 문제의식이나 생각을 물려받은 관계다. 대표적인 연결만 골랐다. 연도와 이름은 아래 표에 적은 원문(논문 PDF, 공식 저장소 설명)에서 확인한 것만 넣었다. 그림은 `uv run python -m src.plot_lineage`로 다시 만든다.*
+
+**한 줄 요약**: 감성 분석에서 이 과제의 규칙 기반 분석기는 ① 사전·규칙 갈래의 2010년대 방법(VADER 2014, KNU 사전 2018)과 구조가 같고, 보너스 2의 TF-IDF + 로지스틱 회귀는 ② 단어 세기 + 지도학습 갈래(Pang 외 2002 무렵)의 방법이다. 정보 추출에서 이 과제의 정규식은 ① 정규식·패턴 규칙 갈래에 있다. 이론은 1950~60년대(Kleene, Thompson)이고, 1990년대 정보 추출 대회(MUC)의 시스템들도 대부분 이런 패턴을 이어 붙인 방식이었다. 2010년대 중반 이후의 주류(③ 신경망, ④ 사전 학습 트랜스포머)는 이 과제에 없다. ①·②의 원전 인용은 [관련 논문](#관련-논문)에 있으므로 여기서는 반복하지 않는다.
+
+### 감성 분석 계보
+
+#### 1. 감성 분석: 갈래마다 무엇이 바뀌었나
+
+1. **① 사전·규칙 (Hu & Liu 2004 → Taboada 외 2011 → VADER 2014 → KNU 사전 2018)**: 사람이 단어마다 점수를 정하고, 문장의 단어 점수를 더한다. 세월이 지나며 바뀐 것은 두 가지다. 하나는 **사전을 만드는 방법**이다. 확실한 형용사 몇 개에서 비슷한 말로 퍼뜨리던 방식(Hu & Liu)에서, 표준국어대사전 뜻풀이를 신경망(Bi-LSTM)으로 분류하는 방식(KNU)까지 왔다. 다른 하나는 **규칙의 수**다. 부정어·강조어·`but`·느낌표 같은 규칙이 붙었다(SO-CAL, VADER). 이 과제의 분석기가 여기에 있다: KNU 사전 10,613개 + 부정어·강조어·이중 부정 → NSMC 시험 1,000개에서 정확도 0.596.
+2. **② 단어 세기 + 지도학습 (Spärck Jones 1972의 IDF → Pang 외 2002의 나이브 베이즈·SVM)**: 점수를 사람이 정하지 않는다. 긍정·부정 정답이 붙은 리뷰를 모아 "어떤 단어가 긍정 리뷰에 많이 나오는가"를 계산이 정한다. 대신 단어의 **순서는 버린다**(단어 주머니, Bag of Words: 글을 "어떤 단어가 몇 번 나왔나"의 목록으로만 본다). Pang 외는 영화 리뷰 1,400개에서 "단어가 있다/없다"만 보고 SVM으로 82.9%, 나이브 베이즈로 81.0%를 냈다(그 논문 그림 3의 2행, p.83, 3겹 교차 검증 평균). 같은 논문에서 사람이 고른 단어 목록은 58%·64%였다. 이 과제의 보너스 2가 여기에 있다: 글자 1~3개 조각의 TF-IDF + 로지스틱 회귀, 학습 1,000개에서 0.774, 10,000개에서 0.831.
+3. **③ 단어 벡터 + 신경망 (Socher 외 2013, Kim 2014)**: 단어를 숫자 수십~수백 개짜리 묶음(벡터)으로 바꿔, 뜻이 비슷한 단어는 비슷한 숫자를 갖게 한다. 그러면 "졸작"을 학습 데이터에서 못 봤어도 비슷한 단어("망작")에서 배운 것을 쓸 수 있다. Socher 외는 문장을 구문 트리(어느 말이 어느 말을 꾸미는지 나타낸 나무)로 나누고 아래에서 위로 합쳐 가며 점수를 내서, **부정어가 어디까지 걸리는지**를 데이터에서 배우게 했다. 이를 위해 문장의 모든 구절에 사람이 감성을 붙인 데이터(Stanford Sentiment Treebank, SST)도 만들었다. Kim은 이미 많은 글로 배워 둔 단어 벡터 위에 간단한 CNN 하나만 올려도, 감성 분석을 포함한 7개 과제 중 4개에서 그때까지의 최고 기록을 넘을 수 있음을 보였다(초록).
+4. **④ 사전 학습 트랜스포머 (BERT 2019 → KoBERT 2019, KoELECTRA 2020, KcBERT 2020, KcELECTRA 2021)**: 두 단계로 만든다. 먼저 라벨 없는 대량의 글로 "가려 놓은 단어 맞히기"를 학습해 언어 자체를 배우고(사전 학습), 그다음 NSMC 같은 라벨 데이터로 긍정·부정 판정만 조금 더 학습한다(미세 조정). 한국어 모델은 **무엇으로 사전 학습했는지**가 갈린다. KoBERT는 한국어 위키(문장 500만 개)로 학습했고(KoBERT 저장소 "학습셋" 표), KcBERT·KcELECTRA는 NSMC 같은 댓글 글에 맞추려고 **뉴스 댓글**로 처음부터 학습했다(각 저장소 소개).
+
+#### 2. 감성 분석: 원문에서 확인한 핵심 문장
+
+원문 PDF(ACL Anthology)와 공식 저장소 README를 내려받아 텍스트를 뽑고 아래 문장이 그대로 있는지 확인했다. 쪽 번호는 학회 논문집에 인쇄된 쪽이다.
+
+**R. Socher 외, "Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank," EMNLP 2013, pp. 1631–1642** ([ACL Anthology](https://aclanthology.org/D13-1170.pdf))
+
+> "capture the effects of negation and its scope at various tree levels" (p.1631, 초록)
+
+→ 부정어가 **어디까지 걸리는지(범위)** 를 문장 구조에서 배운다는 뜻이다. 이 과제는 범위를 "한 어절 앞, 두 어절 앞"처럼 고정 길이로 정했고, 그래서 "재미 더럽게 없다"에서 부정어가 엉뚱한 단어(`더럽`)에 걸려 틀렸다([오분류 1](#감성-분석-오분류-404건-중-15건-분석)). 같은 논문은 `but` 뒤의 절이 문장 감성을 좌우한다는 것도 모델이 스스로 배운다고 적었다(p.1632). 이 과제에서는 같은 규칙을 손으로 만들었다가 dev에서 이득이 없어 껐다.
+
+**Y. Kim, "Convolutional Neural Networks for Sentence Classification," EMNLP 2014, pp. 1746–1751** ([ACL Anthology](https://aclanthology.org/D14-1181.pdf))
+
+> "a simple CNN with little hyperparameter tuning and static vectors achieves excellent results on multiple benchmarks." (p.1746, 초록)
+
+→ 여기서 "static vectors"는 다른 큰 글 묶음으로 미리 배워 두고 고정한 단어 벡터다. **라벨 데이터 밖의 글에서 배운 지식을 가져다 쓰는 것**이 성능의 핵심이라는 뜻이고, 이 생각이 ④의 사전 학습으로 커진다. 이 과제의 TF-IDF는 학습 리뷰 안의 글자 조각만 알기 때문에, 학습 데이터 10개에서는 0.550으로 동전 던지기 수준이었다.
+
+**J. Devlin 외, "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding," NAACL 2019, pp. 4171–4186** ([ACL Anthology](https://aclanthology.org/N19-1423.pdf))
+
+> "the pre-trained BERT model can be fine-tuned with just one additional output layer" (p.4171, 초록)
+
+→ 사전 학습한 모델 위에 "긍정/부정을 고르는 층" 하나만 더 얹어 미세 조정하면 된다는 뜻이다. 감성 분석도, 아래 정보 추출(개체명 인식)도 같은 모델에 출력층만 바꿔 푼다. 이 과제에서는 감성과 정보 추출이 서로 완전히 다른 코드(사전 + 규칙, 정규식)다.
+
+**KcBERT 공식 저장소 README** ([github.com/Beomi/KcBERT](https://github.com/Beomi/KcBERT), 소개 절)
+
+> "NSMC와 같은 댓글형 데이터셋은 정제되지 않았고 구어체 특징에 신조어가 많으며" (소개 절)
+
+→ 이 과제에서 규칙이 판정조차 못 한 리뷰 236개(23.6%)의 원인과 같다. 표준국어대사전에서 만든 KNU 사전에는 속어·신조어·오타가 없다. KcBERT·KcELECTRA는 그래서 사전 학습 글 자체를 뉴스 댓글로 바꿨다.
+
+#### 3. 숫자로 본 흐름: SST-2와 NSMC 정확도
+
+**(1) 같은 영어 데이터에서 본 갈래별 차이: SST-2**
+
+SST-2는 영화 리뷰 문장에 긍정·부정을 붙인 영어 데이터다(중립 문장을 뺀 학습 6,920 / 검증 872 / 시험 1,821문장, Socher 외 p.1637). 한 데이터에서 ②·③·④ 갈래를 모두 잰 값이 있어서 흐름을 보기 좋다. 아래 숫자는 모두 해당 논문의 표에서 직접 확인했다.
+
+| 방법 | 연도 | 갈래 | SST-2 정확도 (%) | 출처 |
+|---|---|---|---|---|
+| 나이브 베이즈 (단어 주머니) | | ② | 81.8 | Socher 외 2013 표 1, p.1637 (Positive/Negative의 Root 칸) |
+| SVM (단어 주머니) | | ② | 79.4 | 같은 표 |
+| RNTN (구문 트리 + 신경망) | 2013 | ③ | 85.4 | 같은 표. Kim 2014 표 2에도 85.4로 옮겨 적힘 |
+| CNN-multichannel (미리 배운 단어 벡터 + CNN) | 2014 | ③ | 88.1 | Kim 2014 표 2, p.1749 |
+| BERT-base | 2019 | ④ | 93.5 | Devlin 외 2019 표 1, p.4176 |
+| BERT-large | 2019 | ④ | 94.9 | 같은 표 |
+
+BERT 값은 GLUE 채점 서버에서 잰 시험 점수다(표 1 설명). 같은 SST의 긍정·부정 판정이지만 Socher·Kim 논문과 채점 경로가 다르므로 소수점 차이까지 비교하지는 않는 것이 안전하다. ① 사전·규칙 방법(VADER 등)을 같은 SST-2 시험 세트에서 잰 값은 위 원문들에서 찾지 못해 넣지 않았다.
+
+**(2) 이 과제의 데이터 NSMC에서: 사전 학습 한국어 모델**
+
+| 모델 | 연도 | NSMC 정확도 | 출처 |
+|---|---|---|---|
+| BERT multilingual (여러 언어 BERT) | | 0.875 | KoBERT 저장소 README "Naver Sentiment Analysis" 표 |
+| KoBERT | 2019 | 0.901 / 89.63 / 89.59 | 순서대로 KoBERT 저장소, KcBERT·KcELECTRA 저장소, KoELECTRA 저장소의 표 |
+| KoELECTRA-Base-v3 | 2020 | 90.63 | KoELECTRA 저장소 "Base Model" 표 (KcELECTRA 저장소 표도 같은 값) |
+| KcBERT-Base / KcBERT-Large | 2020 | 89.62 / 90.68 | KcBERT 저장소 "KcBERT Performance" 표 |
+| KcELECTRA-base (v2021) | 2021 | 91.71 | KcELECTRA 저장소 "KcELECTRA Performance" 표 |
+| KcELECTRA-base-v2022 | 2022 | 91.97 | 같은 표 |
+| *(참고) 이 과제의 규칙 기반 (①)* | | *0.596* | *직접 측정, 시험 1,000개 표본* |
+| *(참고) 이 과제의 TF-IDF + 로지스틱 회귀 (②), 학습 1,000개 / 10,000개* | | *0.774 / 0.831* | *직접 측정, 같은 1,000개* |
+
+- **같은 모델도 저장소마다 값이 다르다.** KoBERT는 자기 저장소에서 0.901, 다른 두 저장소에서 89.63과 89.59다. 미세 조정 설정(학습 횟수, 문장 최대 길이 등)이 달라서다. KcELECTRA 저장소는 "config의 세팅을 그대로" 돌린 값이라 설정을 더 고치면 오를 수 있다고 적었다.
+- **이 과제의 숫자와 바로 비교하면 안 된다.** 위 모델 값은 NSMC 시험 파일 전체(50,000개) 기준이고, 이 과제는 그중 1,000개 표본이다. 학습 데이터 양도 다르다(이 과제의 TF-IDF는 최대 10,000개). 그래도 차이의 크기(규칙 0.596 → TF-IDF 0.83 → 사전 학습 모델 0.90~0.92)는 갈래가 바뀔 때마다 무엇을 얻는지 보여 준다.
+- ③ 갈래(CNN·LSTM)를 NSMC 시험 세트에서 잰 값은 원 논문이나 공식 저장소 표에서 확인한 것을 찾지 못해 넣지 않았다.
+
+#### 4. 이 과제의 실패와 뒤 갈래의 연결
+
+| 이 과제에서 본 실패 (숫자) | 왜 규칙으로 어려운가 | 뒤 갈래는 어떻게 다루나 |
+|---|---|---|
+| 사전 단어가 없어 판정 못 함 236개 (23.6%) | 새 말·속어·오타는 계속 생긴다 | ② 데이터에서 직접 가중치를 배워 사전이 필요 없다(판정률 1.000). ④ KcBERT·KcELECTRA는 댓글로 사전 학습 |
+| 부정어 범위 실패 (오분류 1, 5, 11) | 범위를 고정 길이로 정했다 | ③ Socher 외: 구문 트리에서 범위를 배운다. ④ 모든 단어가 서로를 참고해 문맥을 본다 |
+| 사전 잡음·동음이의어 (`배우`, `미치`) | 단어 하나에 점수 하나 | ③·④ 같은 단어도 앞뒤 문맥에 따라 다른 숫자로 나타낸다 |
+| 비꼼·인용·대상 구분 (오분류 3, 4, 7~10, 12) | 의도와 문맥이 감성을 정한다 | ④가 가장 잘 다루지만 완전히 풀지는 못한다 |
+
+**정직한 한계**: 사전 학습 모델도 NSMC에서 100개 중 8~10개는 틀린다(정확도 0.90~0.92). 어떤 리뷰를 틀리는지는 이 저장소에서 직접 재지 않았으므로, 위 표의 넷째 칸은 "그 방법이 겨냥한 문제"이지 "이 과제의 실패를 실제로 고쳤다"는 측정이 아니다. 또 ④는 판정 이유를 사람이 따라갈 수 없고 GPU가 필요하다([개념 비교](#개념-비교)). 라벨이 거의 없거나, 이유를 설명해야 하거나, 형식이 정해진 정보를 다룰 때는 ①이 여전히 맞는 선택이다([규칙 기반이 머신러닝보다 적합한 상황](#규칙-기반이-머신러닝보다-적합한-상황)).
+
+### 정보 추출 계보
+
+#### 1. 정보 추출: 갈래마다 무엇이 바뀌었나
+
+1. **① 정규식·패턴 규칙 (Kleene 1951, Thompson 1968 → MUC-6, 1996년 보고)**: 찾을 모양을 사람이 패턴으로 적는다. 정보 추출 시스템을 같은 데이터로 겨루는 대회 MUC-6에서 처음 "개체명(named entity)" 과제가 정해졌는데, 사람·조직·지명뿐 아니라 **시간, 금액, 백분율 표현**도 찾을 대상이었다(Grishman & Sundheim, p.467). 이 과제의 날짜·금액이 바로 그 종류다. 그때 참가 시스템 대부분이 패턴 묶음을 여러 단계로 이어 붙인 방식이었다(p.470). 이 과제의 정규식 10개 + 정규화 + Luhn 검사가 여기에 있다.
+2. **② 통계 순서 표지 (CRF: Lafferty 외 2001 → McCallum & Li 2003)**: 문제를 "문장의 단어마다 표지(이름의 시작 / 이름 안 / 이름 아님)를 붙이기"로 바꾼다. 대문자인가, 단어 목록에 있는가, 앞 단어가 무엇인가 같은 **특징은 사람이 정하고, 특징마다의 가중치는 라벨 데이터가 정한다**. 이웃한 표지끼리의 관계(예: "이름 안"은 "이름 시작" 뒤에만 온다)도 함께 본다. 영어 신문 기사로 겨룬 CoNLL-2003 공동 과제가 이 시기의 기준 데이터다.
+3. **③ 신경망 + CRF (Huang 외 2015, Lample 외 2016)**: 특징도 사람이 정하지 않는다. 양방향 LSTM이 앞뒤 문맥을 읽어 단어마다 특징을 스스로 만들고, 그 위에 CRF를 얹어 표지를 고른다. Lample 외는 단어 벡터에 **글자 단위** 표현을 더해, 단어의 생김새(글자 구성)도 함께 보게 했다.
+4. **④ 사전 학습 트랜스포머 (BERT 2019)**: 감성 분석과 같은 사전 학습 모델에 "단어마다 표지 고르기" 출력층만 얹는다. BERT 논문은 출력에 CRF도 쓰지 않았다.
+
+#### 2. 정보 추출: 원문에서 확인한 핵심 문장
+
+**R. Grishman, B. Sundheim, "Message Understanding Conference - 6: A Brief History," COLING 1996, pp. 466–471** ([ACL Anthology](https://aclanthology.org/C96-1079.pdf). 스캔본 글자 인식이라 깨진 글자가 많아, 문장을 눈으로 대조했다)
+
+> "identifying the names of all the people, organizations, and geographic locations in a text" (p.467, 4절)
+
+> "Most of the systems participating in MUC-6 employed a cascade of finite-state pattern recognizers" (p.470)
+
+→ 첫 문장이 "개체명 인식"의 원래 정의다. 같은 쪽에 최종 명세가 시간·금액·백분율 표현도 포함했다고 적혀 있다. 둘째 문장의 "finite-state pattern recognizers"(유한 상태 패턴 인식기)는 Kleene가 보인 대로 정규식과 같은 힘을 가진 기계다. 즉 1990년대 중반의 정보 추출 시스템은 이 과제와 같은 종류의 도구를 여러 단계로 쌓은 것이었다. 같은 글은 개체명 과제에서 가장 좋은 시스템이 재현율 96%, 정밀도 97%였다고 적었지만, 시험 글이 모두 월스트리트저널 기사였다는 단서도 달았다(p.470).
+
+**G. Lample 외, "Neural Architectures for Named Entity Recognition," NAACL 2016, pp. 260–270** ([ACL Anthology](https://aclanthology.org/N16-1030.pdf))
+
+> "State-of-the-art named entity recognition systems rely heavily on hand-crafted features and domain-specific knowledge" (p.260, 초록)
+
+→ ② 갈래(CRF)도 결국 사람이 손으로 만든 특징과 단어 목록에 기댔다는 뜻이다. 이 과제에서 겪은 유지보수 문제("고친 곳이 엉뚱한 곳을 깨뜨림", [유지보수가 어려운 이유](#유지보수가-어려운-이유-이-과제에서-겪은-일))가 특징을 손으로 만드는 단계에도 남아 있었고, ③은 그 부분을 신경망에 맡겼다.
+
+**J. Devlin 외, BERT, 2019** (서지는 위 감성 분석 계보)
+
+> "we formulate this as a tagging task but do not use a CRF layer in the output." (p.4179, 5.3절)
+
+→ 사전 학습 모델이 문맥을 충분히 담고 있어서, ②·③에서 쓰던 CRF 층 없이 단어마다 표지를 고르는 것만으로 된다는 뜻이다.
+
+#### 3. 숫자로 본 흐름: CoNLL-2003 영어 개체명 인식 F1
+
+CoNLL-2003은 영어 신문 기사에서 사람·조직·지명·기타 이름을 찾는 공동 과제다. 점수는 찾은 이름 단위의 F1(정밀도와 재현율의 조화 평균, 0~100)이다. 아래 숫자는 모두 해당 논문의 표에서 직접 확인했다(쪽은 인쇄된 쪽이 없는 CoNLL-2003·McCallum & Li·Huang 외는 PDF 쪽).
+
+| 방법 | 연도 | 갈래 | 시험 F1 | 출처 |
+|---|---|---|---|---|
+| 기준선 (학습 데이터에서 한 종류로만 나온 이름을 그대로 찾기) | 2003 | 단순 사전 | 59.61 | Tjong Kim Sang & De Meulder 2003 표 5, PDF p.6 (기준선 설명은 PDF p.4) |
+| McCallum & Li (CRF + 특징 자동 선택 + 웹 단어 목록) | 2003 | ② | 84.04 | 같은 표 5. McCallum & Li 2003 표 1, PDF p.4 |
+| Florian 외 (여러 분류기 결합, 대회 1위) | 2003 | ② | 88.76 | 같은 표 5 |
+| BiLSTM-CRF (Huang 외) | 2015 | ③ | 84.26 (무작위 단어 벡터) / 88.83 (미리 배운 Senna 벡터) / 90.10 (+ 지명 사전 특징) | Huang 외 2015 표 2, PDF p.7, 본문 같은 쪽 |
+| LSTM-CRF (Lample 외) | 2016 | ③ | 90.94 | Lample 외 2016 표 1, p.267 |
+| BERT-base / BERT-large | 2019 | ④ | 92.4 / 92.8 | Devlin 외 2019 표 7, p.4179 |
+
+- 한국어에서는 공식 저장소들이 "Naver NER" 데이터로 잰 F1을 적어 두었다(KoBERT 87.92, KoELECTRA-Base-v3 88.11, KoELECTRA 저장소 "Base Model" 표). 위 영어 표와는 데이터가 달라 비교하지 않는다.
+- 이 과제의 정보 추출 점수(블라인드 F1 0.972)는 **찾는 대상이 다르므로** 위 표와 비교할 수 없다. CoNLL-2003은 모양이 정해지지 않은 이름(사람·조직·지명)을 찾고, 이 과제는 모양이 정해진 정보(이메일·전화·날짜·금액·URL)를 찾는다.
+
+#### 4. 이 과제의 결과와 뒤 갈래의 연결
+
+- **모양이 정해진 정보는 지금도 ① 갈래가 맞다.** 블라인드 정밀도 1.000, 재현율 0.945가 그 근거다. ②~④ 갈래는 대부분 **모양이 없는 이름**을 위해 나왔다. 실제 도구도 이렇게 나눠 쓴다: Microsoft Presidio는 카드번호·이메일은 정규식으로, 사람 이름·장소는 개체명 인식 모델로 찾는다([개념 비교](#개념-비교)).
+- **이 과제가 놓친 것은 "모양을 미리 떠올리지 못한" 경우다.** 블라인드 놓침 4건(연도 없는 날짜 3, 유로 1)과 한글 숫자 전화번호(`공일공-일이삼사-오육칠팔`)가 그렇다. 학습 기반 방법은 학습 데이터에 그런 예가 있으면 배울 수 있지만, 없으면 마찬가지로 못 찾는다. 이 저장소에서 학습 기반 추출기를 직접 돌려 보지는 않았다.
+- **이 과제에 없는 것**: 사람 이름, 회사 이름, 지명처럼 목록으로 다 적을 수 없는 정보. 정규식으로는 원리상 어렵고(모양이 없음), ②~④ 갈래가 겨냥한 문제다.
+
 ## 참고 자료
 
 - 과제 명세: [docs/A4-2.pdf](docs/A4-2.pdf)
@@ -896,3 +1054,15 @@ VADER는 "but 뒤의 절을 더 크게 본다"는 규칙도 기본으로 켜 둔
   - 박상민 외, "Bi-LSTM 기반의 한국어 감성사전 구축 방안," 지능정보연구 24(4), 2018 (KNU 한국어 감성사전)
   - 이민철, "Kiwi: 통계적 언어 모델과 Skip-Bigram을 이용한 한국어 형태소 분석기 구현," Korean Journal of Digital Humanities 1(1), 2024
   - H. P. Luhn, "Computer for Verifying Numbers," US Patent 2,950,048, 1960
+  - K. Spärck Jones, "A statistical interpretation of term specificity and its application in retrieval," Journal of Documentation 28(1), 1972
+  - D. R. Cox, "The regression analysis of binary sequences," Journal of the Royal Statistical Society B 20(2), 1958 (원문 확인 못 함)
+- 방법론 계보에서 인용한 논문과 저장소 (원문 확인 위치는 [방법론 계보](#방법론-계보-이-과제의-방법은-어디쯤인가) 절)
+  - R. Socher 외, "Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank," EMNLP 2013 ([PDF](https://aclanthology.org/D13-1170.pdf))
+  - Y. Kim, "Convolutional Neural Networks for Sentence Classification," EMNLP 2014 ([PDF](https://aclanthology.org/D14-1181.pdf))
+  - J. Devlin 외, "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding," NAACL 2019 ([PDF](https://aclanthology.org/N19-1423.pdf))
+  - R. Grishman, B. Sundheim, "Message Understanding Conference - 6: A Brief History," COLING 1996 ([PDF](https://aclanthology.org/C96-1079.pdf))
+  - E. F. Tjong Kim Sang, F. De Meulder, "Introduction to the CoNLL-2003 Shared Task: Language-Independent Named Entity Recognition," CoNLL 2003 ([PDF](https://aclanthology.org/W03-0419.pdf))
+  - A. McCallum, W. Li, "Early Results for Named Entity Recognition with Conditional Random Fields, Feature Induction and Web-Enhanced Lexicons," CoNLL 2003 ([PDF](https://aclanthology.org/W03-0430.pdf))
+  - Z. Huang, W. Xu, K. Yu, "Bidirectional LSTM-CRF Models for Sequence Tagging," arXiv:1508.01991, 2015 ([arXiv](https://arxiv.org/abs/1508.01991))
+  - G. Lample 외, "Neural Architectures for Named Entity Recognition," NAACL 2016 ([PDF](https://aclanthology.org/N16-1030.pdf))
+  - 한국어 사전 학습 모델 공식 저장소(NSMC 점수 표): [KoBERT](https://github.com/SKTBrain/KoBERT), [KoELECTRA](https://github.com/monologg/KoELECTRA), [KcBERT](https://github.com/Beomi/KcBERT), [KcELECTRA](https://github.com/Beomi/KcELECTRA)
