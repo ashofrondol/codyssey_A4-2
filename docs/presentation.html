@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A4-2 규칙 기반 정보 추출과 감성 분석 발표</title>
+<style>
+:root {
+  --bg: #f4f3ef;
+  --paper: #ffffff;
+  --ink: #1f1e1b;
+  --muted: #6b6a64;
+  --line: #e3e1da;
+  --blue: #2f6fbd;
+  --blue-soft: #e8f0fa;
+  --orange: #b0650f;
+  --orange-soft: #fbf0e3;
+  --green: #187a5a;
+  --green-soft: #e4f3ec;
+  --red: #c0392b;
+  --red-soft: #fbe9e7;
+  --code-bg: #f6f5f1;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.nowrap1 td:first-child, .nowrap1 th:first-child, .nowrap2 td:nth-child(2), .nowrap2 th:nth-child(2) { white-space: nowrap; }
+#stage { position: fixed; inset: 0; display: grid; place-items: center; }
+#deck { position: relative; width: 1280px; height: 720px; transform-origin: center center; }
+.slide {
+  position: absolute; inset: 0;
+  background: var(--paper);
+  border-radius: 14px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.08);
+  padding: 54px 68px 60px;
+  display: none; flex-direction: column;
+  overflow: hidden;
+}
+.slide.active { display: flex; }
+.kicker { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: var(--blue); margin-bottom: 10px; }
+.kicker .tag { display: inline-block; background: var(--blue-soft); padding: 3px 10px; border-radius: 999px; margin-right: 8px; }
+h1 { font-size: 46px; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+h2 { font-size: 34px; line-height: 1.25; margin: 0 0 22px; letter-spacing: -0.015em; }
+h3 { font-size: 21px; margin: 0 0 10px; }
+p, li { font-size: 20px; line-height: 1.55; }
+p { margin: 0 0 12px; }
+ul { margin: 0; padding-left: 24px; }
+li { margin-bottom: 6px; }
+.muted { color: var(--muted); }
+.small, .small li, .small p { font-size: 17px; }
+.xs, .xs li, .xs p, .xs td, .xs th { font-size: 15px !important; }
+b, strong { font-weight: 700; }
+.hl { background: linear-gradient(transparent 60%, #ffe39a 60%); }
+.cols { display: grid; gap: 30px; flex: 1; min-height: 0; }
+.c2 { grid-template-columns: 1fr 1fr; }
+.c21 { grid-template-columns: 1.25fr 1fr; }
+.c12 { grid-template-columns: 1fr 1.3fr; }
+.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.box { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: #fff; }
+.box.blue { background: var(--blue-soft); border-color: #cfe0f4; }
+.box.orange { background: var(--orange-soft); border-color: #f1dcc2; }
+.box.green { background: var(--green-soft); border-color: #c8e7d8; }
+.box.red { background: var(--red-soft); border-color: #f3cfca; }
+.box h3 { margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { font-size: 17px; padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.4; }
+th { font-weight: 700; color: var(--muted); font-size: 15px; border-bottom: 2px solid var(--line); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.em td { background: #fff7e0; font-weight: 700; }
+.hat { position: relative; display: inline-block; line-height: 1; }
+.hat::before { content: "^"; position: absolute; left: 50%; transform: translateX(-50%); top: -0.12em; font-size: .7em; font-weight: 400; line-height: 1; }
+code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .86em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 15.5px; line-height: 1.5; background: #1f2430; color: #e6e6e6; padding: 16px 18px; border-radius: 10px; margin: 0; overflow: hidden; white-space: pre; }
+pre .c { color: #8a93a6; }
+pre .k { color: #ffcb6b; }
+figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+figure img { width: 100%; height: 100%; object-fit: contain; min-height: 0; border-radius: 8px; background: #fff; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.imgwrap { flex: 1; min-height: 0; display: flex; }
+.big { font-size: 64px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.stat { display: flex; flex-direction: column; gap: 6px; }
+.stat .label { font-size: 16px; color: var(--muted); }
+.pill { display: inline-block; font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); }
+.pill.o { background: var(--orange-soft); color: var(--orange); }
+.pill.g { background: var(--green-soft); color: var(--green); }
+.pill.r { background: var(--red-soft); color: var(--red); }
+.flow { display: flex; align-items: stretch; gap: 10px; }
+.flow .step { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; }
+.flow .step .n { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.flow .arrow { align-self: center; color: var(--muted); font-size: 22px; }
+.q { border-left: 4px solid var(--blue); padding: 6px 0 6px 16px; margin-bottom: 18px; font-size: 18px; color: var(--muted); line-height: 1.5; }
+.footer { position: absolute; left: 68px; right: 68px; bottom: 22px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.title-slide { justify-content: center; background: linear-gradient(135deg, #ffffff 0%, #eef3fa 100%); }
+.title-slide h1 { font-size: 58px; }
+.grid6 { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+.grid6 figure { border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
+.grid6 figcaption { margin-top: 4px; font-weight: 700; color: var(--ink); }
+
+/* 발표자 노트 */
+#notes {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: min(1100px, 94vw); max-height: 36vh; overflow: auto;
+  background: rgba(31,30,27,.96); color: #f4f3ef; border-radius: 12px;
+  padding: 16px 22px; font-size: 17px; line-height: 1.6; display: none; z-index: 20;
+}
+#notes.show { display: block; }
+#notes h4 { margin: 0 0 6px; font-size: 14px; color: #ffcb6b; letter-spacing: .05em; }
+#notes ul { padding-left: 20px; }
+#notes li { font-size: 17px; margin-bottom: 4px; }
+.speaker { display: none; }
+
+/* 하단 컨트롤 */
+#hud { position: fixed; right: 18px; bottom: 14px; display: flex; gap: 8px; align-items: center; z-index: 10; font-size: 14px; color: var(--muted); }
+#hud button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 14px; cursor: pointer; font-family: inherit; }
+#hud button:hover { background: var(--blue-soft); }
+#progress { position: fixed; left: 0; top: 0; height: 4px; background: var(--blue); transition: width .2s; z-index: 10; }
+#help { position: fixed; left: 18px; bottom: 16px; font-size: 13px; color: var(--muted); z-index: 10; }
+
+/* 전체 보기 */
+body.overview { overflow: auto; }
+body.overview #stage { position: static; display: block; padding: 24px; }
+body.overview #deck { width: auto; height: auto; transform: none !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+body.overview .slide { display: flex; position: relative; width: 1280px; height: 720px; transform: scale(.25); transform-origin: top left; margin-bottom: -540px; margin-right: -960px; cursor: pointer; }
+body.overview #notes, body.overview #help { display: none; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; background: #fff; }
+  #stage { position: static; display: block; }
+  #deck { transform: none !important; width: 1280px; height: auto; }
+  .slide { display: flex !important; position: relative; page-break-after: always; box-shadow: none; border-radius: 0; height: 720px; }
+  #hud, #progress, #help, #notes { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage"><div id="deck">
+
+<section class="slide title-slide" data-title="표지">
+  <div class="kicker"><span class="tag">A4-2</span>AI/SW 심화 · 자연어 처리</div>
+  <h1 style="font-size:50px">글 속에 숨은 정보와 기분을<br>규칙으로 뽑아내기</h1>
+  <p class="muted" style="font-size:21px">정규표현식으로 이메일·전화·날짜·금액·URL을 찾아 한 모양으로 바꾸고, 감성 사전과 부정어·강조어 규칙으로 문장의 좋음/나쁨을 계산합니다. 질문은 하나입니다. "규칙으로 언어를 정의할 수 있는가?"</p>
+  <div style="display:flex; gap:56px; margin-top:34px">
+    <div class="stat"><span class="big" style="font-size:52px">1.000</span><span class="label">정보 추출 블라인드 정밀도 (재현율 0.945)</span></div>
+    <div class="stat"><span class="big" style="font-size:52px">0.596</span><span class="label">감성 분석 정확도 (NSMC 1,000개)</span></div>
+    <div class="stat"><span class="big" style="font-size:52px">23.6%</span><span class="label">사전 단어가 하나도 없어 판정 못 한 리뷰</span></div>
+  </div>
+  <p class="muted small" style="margin-top:40px">github.com/ashofrondol/codyssey_A4-2 · 키보드 ← → 이동 · N 발표자 노트 · O 전체 보기</p>
+  <div class="speaker"><ul>
+    <li>고객 문의나 리뷰에서 두 가지를 사람이 적은 규칙으로 뽑아냅니다. 하나는 모양이 정해진 정보, 하나는 기분입니다.</li>
+    <li>결론부터 말하면, 모양이 정해진 정보는 거의 완벽하게 정의할 수 있었고, 기분은 절반 정도만 됐습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="두 문제와 답">
+  <div class="kicker">문제 정의</div>
+  <h2>같은 "규칙"인데 결과가 크게 갈렸다</h2>
+  <div class="cols c2">
+    <div class="box blue">
+      <h3>① 정보 추출: 모양이 정해진 것</h3>
+      <pre style="font-size:14px; margin:8px 0">문의: support@company.co.kr
+전화 02-1234-5678
+일시: 2024년 3월 15일 → <span class="k">2024-03-15</span>
+참가비: 50,000원     → <span class="k">50000 KRW</span>
+1억 2천만원           → <span class="k">120000000 KRW</span></pre>
+      <p class="small" style="margin:0">규칙을 보지 않은 사람이 쓴 50문장에서 <b>정밀도 1.000, 재현율 0.945</b>. 잘못 찾은 것은 0개, 놓친 4개는 모두 규칙에 없던 형식입니다.</p>
+    </div>
+    <div class="box orange">
+      <h3>② 감성 분석: 모양이 정해지지 않은 것</h3>
+      <pre style="font-size:14px; margin:8px 0">이 식당은 정말 맛있지 않았어요
+맛있(+2) × 않(−1) × 정말(1.5) = <span class="k">−3 → 부정</span>
+
+음식은 맛있는데 가격이 비싸요
+맛있(+2) + 비싸(−2) = <span class="k">0 → 복합</span></pre>
+      <p class="small" style="margin:0">실제 영화 리뷰 1,000개에서 <b>정확도 0.596</b>. 4개 중 1개는 사전 단어가 하나도 없어 판정조차 못 했습니다.</p>
+    </div>
+  </div>
+  <div class="box" style="margin-top:14px"><p class="small" style="margin:0"><b>왜 갈렸나</b>: 이메일·날짜는 "모양이 곧 정의"입니다. 기분은 같은 단어도 문맥(비꼼, 인용, "더럽게 재미없다")에 따라 뜻이 바뀌고, 새 말이 계속 생깁니다. 오늘 발표는 이 차이를 숫자로 보여 드리는 과정입니다.</p></div>
+  <div class="speaker"><ul>
+    <li>두 문제 모두 학습 없이, 사람이 적은 기준만으로 풉니다.</li>
+    <li>비교를 위해 보너스로 학습하는 모델(TF-IDF + 로지스틱 회귀)도 만들었고, 뒤에서 규칙과 나란히 놓고 보여 드립니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="데이터 구성">
+  <div class="kicker">데이터</div>
+  <h2>규칙을 만든 사람의 눈을 피하도록 데이터를 나눴다</h2>
+  <table class="xs">
+    <tr><th>데이터</th><th>출처</th><th>용도</th></tr>
+    <tr><td>정보 추출 83문장 (기본 60 + 어려운 23)</td><td>직접 작성. 이메일·URL은 대부분 예시용 도메인(example.com 등), 전화번호는 지어낸 번호</td><td>패턴별 정밀도·재현율</td></tr>
+    <tr class="em"><td>블라인드 50문장</td><td>규칙과 테스트를 보지 않은 별도 작성자. <b>한 번만</b> 채점하고 결과를 보고 규칙을 고치지 않음</td><td>작성자 편향을 줄인 성능</td></tr>
+    <tr><td>NSMC dev 1,000개</td><td>ratings_train에서 뽑음</td><td>사전·규칙 조정용 (오분류를 여기서만 봄)</td></tr>
+    <tr class="em"><td>NSMC test 1,000개</td><td>ratings_test에서 뽑음</td><td>최종 보고용</td></tr>
+    <tr><td>KNU 한국어 감성사전</td><td>군산대 (박상민 외 2018). 라이선스 표시가 없어 저장소에 올리지 않고 실행 때 받음</td><td>감성 사전</td></tr>
+  </table>
+  <div class="cols c3" style="margin-top:14px; flex:none">
+    <div class="box"><p class="xs" style="margin:0"><b>"어려운" 23문장</b>: 일부러 규칙 밖의 표현을 넣음. 그중 8문장은 정보가 없어 <b>아무것도 찾으면 안 되는</b> 문장(계좌번호, 주문번호, 버전 번호, 3원칙…)</p></div>
+    <div class="box"><p class="xs" style="margin:0"><b>NSMC</b>: 별점 1~4는 부정, 9~10은 긍정. 5~8점 리뷰는 원래 빠져 있어 정답에 "중립"이 없음. 아무렇게나 찍어도 0.5</p></div>
+    <div class="box orange"><p class="xs" style="margin:0"><b>예외 하나 공개</b>: 시험 세트 오분류를 읽다가 발견한 버그(도메인 단어 덮어쓰기 미적용)를 고침. 0.594 → 0.596</p></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>규칙을 만든 사람이 직접 쓴 테스트는 규칙에 맞춰 쓰기 쉬워서 점수가 부풀려집니다. 그래서 블라인드 세트를 따로 두었습니다.</li>
+    <li>감성 쪽도 dev로만 고치고 test는 보고용으로만 쓰는 것이 원칙입니다. 예외로 고친 버그 하나는 숨기지 않고 적었습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="정보 추출기 동작">
+  <div class="kicker">구조 1 · 정보 추출</div>
+  <h2>왼쪽부터 훑고, 겹침을 정리하고, 정규화한다</h2>
+  <div class="cols c12">
+    <div style="display:flex; flex-direction:column; gap:12px">
+      <p class="xs muted" style="margin:0">예문: 문의 cs@help.co.kr 또는 02-123-4567, 2024.03.15까지 5만원 입금, 안내 https://example.com/pay?to=cs@example.com 참고</p>
+      <div class="box"><h3>① 훑기</h3><p class="xs" style="margin:0">다섯 패턴이 각자 왼쪽부터 맞춰 봅니다. 이메일 후보는 두 개: 3~16번 글자, 84~98번 글자</p></div>
+      <div class="box orange"><h3>② 겹침 정리</h3><p class="xs" style="margin:0">URL이 57~98번을 찾았고, 84~98번 이메일이 그 안에 있습니다. 서로 다른 패턴이 겹치면 <b>더 긴 쪽만</b> 남깁니다</p></div>
+      <div class="box green"><h3>③ 정규화</h3><p class="xs" style="margin:0">2024.03.15 → 2024-03-15, 5만원 → 50000 KRW</p></div>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/arch_extraction.png" alt="정보 추출기의 동작 순서"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>정규식은 학습하지 않습니다. 같은 입력에는 언제나 같은 답을 내고, 틀리면 어느 패턴 때문인지 바로 찾을 수 있습니다.</li>
+    <li>글자 위치는 logs/architecture.log에 실제 실행 값으로 남아 있습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="정규표현식">
+  <div class="kicker">규칙 설계 · 정규표현식</div>
+  <h2>정규식은 모양을, 정규화 함수는 뜻을 검사한다</h2>
+  <div class="cols c2">
+    <div>
+      <table class="xs">
+        <tr><th>패턴</th><th>처리하는 변형 (예)</th><th>일부러 버림</th></tr>
+        <tr><td>이메일 (5)</td><td>a.b@sub.domain.co.kr, refund+tag@…</td><td>한글 아이디, (at)</td></tr>
+        <tr><td>전화 (8)</td><td>010.1234.5678, (02) 555-0101, +82-10-…</td><td>카드·주문번호의 일부</td></tr>
+        <tr><td>날짜 (8)</td><td>2024년1월15일, 2024. 1. 5., March 15, 2024</td><td>연도 없음, 20240315</td></tr>
+        <tr><td>금액 (11)</td><td>1억 2천만원, 1.5억원, ₩25,000, $9.99</td><td>3원칙, 원인</td></tr>
+        <tr><td>URL (5)</td><td>www.example.org/docs, &lt;…&gt;로 감싼 주소</td><td>맨 도메인 (report.pdf와 헷갈림)</td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:8px">괄호 안은 처리하는 변형 수(명세 기준 패턴마다 3개 이상). 정규식 14개(추출 10 + 금액 계산 보조 1 + 개인정보 3) 모두 re.VERBOSE로 줄마다 주석을 달고, 보조를 뺀 13개에는 "매칭하지 않는 것"도 적었습니다.</p>
+    </div>
+    <div>
+      <pre style="font-size:13px; line-height:1.5"><span class="c"># DATE_SEP_RE 한 줄씩</span>
+(?&lt;![\d.])               <span class="c">앞이 숫자·점이면 시작 안 함</span>
+(?P&lt;y&gt;(?:19|20)\d{2})    <span class="c">연도</span>
+(?P&lt;sep&gt;[-/.])\s?        <span class="c">구분자를 sep으로 기억</span>
+(?P&lt;m&gt;1[0-2]|0?[1-9])    <span class="c">월 1~12</span>
+<span class="k">(?P=sep)</span>\s?              <span class="c">같은 구분자만 → 2024-01/15 거부</span>
+(?P&lt;d&gt;3[01]|[12]\d|0?[1-9])
+(?!\d)(?!(?P=sep)\d)     <span class="c">→ 2024.1.2.3 거부</span></pre>
+      <div class="box blue" style="margin-top:10px"><p class="xs" style="margin:0">"2024-02-30"은 모양은 맞지만 없는 날입니다. 정규식이 아니라 정규화 함수가 <code>datetime.date</code>로 확인해 버립니다. 역할을 나눠 두면 정규식이 덜 복잡해집니다.</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>정규식 하나에 모든 걸 넣으면 읽을 수 없게 됩니다. 모양 검사와 뜻 검사를 나눈 것이 핵심 설계입니다.</li>
+    <li>역참조 (?P=sep) 덕분에 구분자가 섞인 날짜를 거부합니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="정규식은 어디서 왔나">
+  <div class="kicker">원전</div>
+  <h2>"정규"라는 이름과, 정규식 엔진이 글자를 따라가는 방법</h2>
+  <div class="cols c2">
+    <div class="box green">
+      <h3>Kleene (1951): 무엇을 정의할 수 있나</h3>
+      <p class="q xs">"all and only regular events can be represented by nerve nets or finite automata." (p.46)</p>
+      <p class="xs" style="margin:0">상태 수가 정해진 기계가 알아볼 수 있는 모양 = 정규식으로 적을 수 있는 모양. 이메일·전화·날짜처럼 <b>모양이 유한한 규칙으로 닫혀 있는 정보</b>는 정의할 수 있고(블라인드 정밀도 1.000), 괄호 짝처럼 끝없이 세야 하는 모양은 정의할 수 없습니다.</p>
+    </div>
+    <div class="box blue">
+      <h3>Thompson (1968): 어떻게 찾나</h3>
+      <p class="q xs">"Previous search algorithms involve backtracking when a partially successful search path fails." (p.419)</p>
+      <p class="xs" style="margin:0">실패하면 <b>되돌아가는</b> 방식과, 가능한 상태 목록을 들고 <b>앞으로만</b> 가는 방식이 있습니다. 파이썬 re는 앞의 방식이라 <code>(a+)+b</code> 같은 패턴은 글자 하나 늘 때마다 시간이 약 2배. 이 저장소 정규식엔 반복 안의 반복이 없어 다섯 패턴을 모두 돌려도 문장당 <b>0.04~0.19ms</b>.</p>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>과제의 질문 "규칙으로 언어를 정의할 수 있는가"에 대한 수학적인 답이 Kleene의 결과입니다.</li>
+    <li>Thompson 논문은 정규식을 빠르게 돌리는 방법입니다. 정규식을 잘못 쓰면 서비스가 멈출 수도 있다는 점과 연결됩니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="정보 추출 결과">
+  <div class="kicker">평가 · 정보 추출</div>
+  <h2>규칙은 정밀도가 높고 재현율이 낮다</h2>
+  <div class="cols c2">
+    <div>
+      <table class="small">
+        <tr><th>데이터</th><th class="num">정밀도</th><th class="num">재현율</th><th class="num">F1</th></tr>
+        <tr><td>직접 작성, 기본 60문장</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">1.000</td></tr>
+        <tr><td>직접 작성, 전체 83문장</td><td class="num">0.975</td><td class="num">0.846</td><td class="num">0.906</td></tr>
+        <tr class="em"><td>블라인드 50문장</td><td class="num">1.000</td><td class="num">0.945</td><td class="num">0.972</td></tr>
+      </table>
+      <p class="xs" style="margin-top:10px">채점은 <b>정규화한 값</b>끼리 비교합니다. 찾았어도 정규화가 틀리면 FP 1 + FN 1입니다.</p>
+      <ul class="xs">
+        <li>기본 1.000은 규칙을 만든 사람이 쓴 문장이라 당연한 값. 이것만으로는 성능을 말할 수 없음</li>
+        <li>블라인드의 함정(시간 09:00~18:00, 주문번호 A1123-0042, 없는 날 1990년 2월 30일)은 하나도 잘못 찾지 않음</li>
+        <li>놓친 4개: 연도 없는 날짜 3, 유로 1</li>
+      </ul>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px">
+      <div class="imgwrap"><figure style="width:100%"><img src="../figures/extraction_metrics.png" alt="정보 추출 성능"></figure></div>
+      <div class="box blue"><p class="xs" style="margin:0"><b>왜 이런 모양인가</b>: 규칙은 사람이 확실하다고 생각한 모양만 적습니다. 걸린 것은 거의 맞고(정밀도 ↑), 떠올리지 못한 모양은 아예 못 찾습니다(재현율 ↓). 8자리 숫자를 모두 날짜로 넣으면 재현율은 오르지만 주문번호도 날짜가 됩니다.</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>블라인드 세트는 한 번만 채점했고, 결과를 보고 규칙을 고치지 않았습니다.</li>
+    <li>정밀도와 재현율이 서로 당기는 관계라는 점이 규칙 기반의 가장 대표적인 특징입니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="정보 추출 실패">
+  <div class="kicker">실패 분석 · 정보 추출</div>
+  <h2>실패 19건, 7가지 유형: 대부분 "떠올리지 못한 모양"</h2>
+  <table class="xs">
+    <tr><th>유형</th><th>입력 예</th><th>원인</th></tr>
+    <tr><td>① 한글로 쓴 숫자</td><td>공일공-일이삼사-오육칠팔, 오만 원</td><td><code>\d</code>는 아라비아 숫자만. "만 원 이상"의 "만"과 구별이 어려움</td></tr>
+    <tr><td>② 문맥이 있어야 정규화</td><td>3월 15일</td><td>연도가 없으면 ISO 날짜를 못 만듦. <b>블라인드 놓침 4개 중 3개</b></td></tr>
+    <tr><td>③ 모호해서 뺀 형식</td><td>24.03.15, 20240315</td><td>버전 번호, 주문번호와 모양이 같음</td></tr>
+    <tr><td>④ 표기 변형·오타</td><td>hong(at)example.com, 01O-1234-5678</td><td>스팸 방지 표기, 숫자 0 대신 영문 O</td></tr>
+    <tr><td>⑤ 범위 밖</td><td>€50, example.com/event</td><td>유로 기호 없음, 맨 도메인은 data.csv와 헷갈림</td></tr>
+    <tr><td>⑥ 경계 오류</td><td>https://example.com/검색?q=영화</td><td>한글에서 자르는 규칙 ("…com에서"처럼 조사가 붙는 일이 더 흔함)</td></tr>
+    <tr class="em"><td>⑦ 오탐</td><td>icon@2x.png</td><td>파일 이름이 이메일 모양. ".png"도 최상위 도메인 모양을 만족</td></tr>
+  </table>
+  <div class="box blue" style="margin-top:12px"><p class="xs" style="margin:0"><b>실제 도구도 나눠 쓴다</b>: Microsoft Presidio는 카드번호·이메일은 정규식으로, 사람 이름·장소처럼 <b>모양이 없는 정보</b>는 개체명 인식 모델로 찾습니다. 모양이 정해진 정보에는 지금도 정규식이 맞는 도구입니다.</p></div>
+  <div class="speaker"><ul>
+    <li>⑥은 두 경우를 동시에 맞출 수 없는 대표적인 예입니다. 한국어에서는 URL 뒤에 조사가 붙는 일이 더 많아서 그쪽을 택했습니다.</li>
+    <li>개선 아이디어: 한글 숫자를 아라비아 숫자로 바꾸는 전처리, 기준일을 받아 연도를 채우기. 둘 다 비용이 낮습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="감성 사전">
+  <div class="kicker">규칙 설계 · 감성 사전</div>
+  <h2>감성 사전 10,613개: 범용 사전을 영화 리뷰에 맞게 고쳤다</h2>
+  <div class="cols c2">
+    <div>
+      <table class="xs">
+        <tr><th>구성</th><th class="num">개수</th><th>설명</th></tr>
+        <tr><td>KNU 한 단어 항목</td><td class="num">6,361</td><td>점수 −2 ~ +2</td></tr>
+        <tr><td>KNU 어근 보강</td><td class="num">4,215</td><td>"어설퍼, 어설픈"만 있고 "어설프다"가 없는 경우. 같은 어근이 <b>모두 같은 방향</b>일 때만 추가 (dev 0.566 → 0.587)</td></tr>
+        <tr><td>도메인 새 단어</td><td class="num">+43</td><td>명작 +3, 졸작 −3, 몰입감 +2, 존잼…</td></tr>
+        <tr><td>도메인 제외</td><td class="num">−6</td><td>기대, 공포, 무섭다 등</td></tr>
+        <tr class="em"><td>최종</td><td class="num">10,613</td><td>+ 점수만 바꾼 단어 15개</td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:8px">±3은 "명작, 졸작, 발연기"처럼 그 말만으로 평가가 끝나는 단어. 강조어가 붙은 ±2("정말 좋다" = +3)와 크기를 맞췄습니다.</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px">
+      <div class="box orange"><h3>dev를 보고 바꾼 것</h3>
+        <ul class="xs" style="margin:0">
+          <li><b>ㅋㅋ</b>(+1): 부정 리뷰에 17번, 긍정에 11번 → 비웃음이 더 많아 뺌</li>
+          <li><b>슬프다</b>(−2): 틀린 쪽 7번, 맞는 쪽 1번 → +1. "슬퍼서 좋았다"</li>
+          <li><b>지다, 버리다</b>: "~어 지다"의 보조용언에 −1, −2가 걸림 → 보조용언은 찾지 않음</li>
+        </ul></div>
+      <div class="box green"><p class="q xs">"'슬프다'라는 감성 어휘는 일반적으로 부정의 의미를 나타내지만 영화 도메인에 적용되었을 경우 부정의 의미를 나타내지 않는다."</p><p class="xs" style="margin:0">KNU 사전 논문(박상민 외 2018) 초록. 이 저장소가 dev에서 찾은 단어와 같은 예입니다.</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>명세는 최소 200개, 도메인 단어 30개 이상이었습니다. KNU를 기반으로 하고 영화 리뷰 말투를 보강했습니다.</li>
+    <li>어근 보강은 Hu &amp; Liu(2004)가 비슷한 말로 사전을 퍼뜨린 것과 같은 생각입니다. 다만 뒤에서 보듯 잡음도 함께 들어왔습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="감성 분석 동작">
+  <div class="kicker">구조 2 · 감성 분석</div>
+  <h2>형태소 → 사전 점수 → 부정어·강조어 → 합산 → 판정</h2>
+  <div class="cols c12">
+    <div>
+      <table class="xs">
+        <tr><th>단계</th><th>"이 식당은 정말 맛있지 않았어요"</th></tr>
+        <tr><td>① 형태소 (Kiwi)</td><td>이, 식당, 은, <b>정말</b>, <b>맛있</b>, 지, <b>않</b>, 었, 어요</td></tr>
+        <tr><td>② 사전 점수</td><td>맛있다 +2</td></tr>
+        <tr><td>③ 규칙 역할</td><td>정말 = 강조 ×1.5, 않 = 부정 ×(−1)</td></tr>
+        <tr class="em"><td>④ 합산 → ⑤ 판정</td><td>(+2) × (−1) × 1.5 = <b>−3</b> → 부정</td></tr>
+      </table>
+      <div class="box blue" style="margin-top:10px"><p class="xs" style="margin:0"><b>왜 형태소로 먼저 자르나</b>: 사전에는 "맛있다"가 있지만 문장에는 "맛있지", "맛있었어요"만 나옵니다. 사전에서 직접 찾아보면 "맛있지"는 없습니다. 형태소 분석기가 "맛있 + 지"로 나눠야 사전에 걸리고, "않"과 "정말"도 따로 떨어져 규칙이 찾을 수 있습니다.</p></div>
+      <p class="xs muted" style="margin-top:8px">부정어와 강조어는 자기 점수가 없습니다. 근처 감성 단어 하나에 곱해질 뿐입니다.</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/arch_sentiment.png" alt="규칙 기반 감성 분석의 동작 순서"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>이 모델의 지식은 사전 10,613줄과 규칙 몇 개가 전부이고, 모두 사람이 읽을 수 있습니다.</li>
+    <li>명세 예시의 −3을 그대로 재현합니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="부정어·강조어·이중 부정">
+  <div class="kicker">규칙 설계 · 규칙</div>
+  <h2>문장 점수 = Σ (사전 점수 × 부호 × 강도)</h2>
+  <div class="cols c2">
+    <table class="xs">
+      <tr><th>규칙</th><th>범위</th><th>예</th></tr>
+      <tr><td>뒤에서 뒤집기: 않다, 없다, 못하다</td><td>같은·바로 앞 어절</td><td>좋(+2)지 <b>않</b>다 → −2</td></tr>
+      <tr><td>아니다</td><td>두 어절 앞까지</td><td><b>좋은</b> 영화가 <b>아니다</b> → −2</td></tr>
+      <tr><td>앞에서 뒤집기: 안, 못</td><td>바로 뒤 어절</td><td><b>안</b> 좋다 → −2</td></tr>
+      <tr><td>부정 접두사: 불, 비, 무, 몰</td><td>같은 어절</td><td><b>불</b>친절 → −2</td></tr>
+      <tr><td>강조어 18개 / 약화어 6개</td><td>뒤 두 어절의 첫 감성 단어</td><td><b>매우</b> 좋다 +3, <b>조금</b> 지루 −1</td></tr>
+      <tr class="em"><td>이중 부정 (단일 패턴)</td><td>~ㄴ 건 아니다, 세 어절 앞</td><td>재미<b>없</b>는 <b>건 아니</b>야 → (+2)(−1)(−1)(0.5) = <b>+1</b></td></tr>
+      <tr><td>경계</td><td colspan="2">마침표, 쉼표, ~지만, ~는데 를 넘지 않음</td></tr>
+    </table>
+    <div style="display:flex; flex-direction:column; gap:10px">
+      <div class="box"><p class="xs" style="margin:0"><b>이중 부정을 ×0.5로</b>: "재미없는 건 아니야"는 "재미있다"가 아니라 "그럭저럭 볼 만하다"는 완곡한 말. 긍정으로 돌리되 강도를 절반으로.</p></div>
+      <div class="box orange"><p class="xs" style="margin:0"><b>못 잡는 이중 부정</b>: "감동하지 <b>않을 수 없다</b>" → −3(부정). ~지 않을 수 없다, ~ㄹ 리가 없다… 모양이 많고 범위가 제각각이라 하나씩 적어야 합니다.</p></div>
+      <div class="box green"><p class="xs" style="margin:0"><b>부호 뒤집기의 문제 (Taboada 외 2011)</b>: "명작은 아니다" = (+3)(−1) = −3으로 "졸작"과 같아집니다. 논문은 뒤집는 대신 정해진 만큼 반대쪽으로 <b>옮기는</b> 방법을 썼습니다. 이 과제는 명세 예시(−3)를 따랐습니다.</p></div>
+      <p class="xs muted" style="margin:0">역접 강조(~지만 뒤 ×1.5)는 dev 0.593 → 0.593이라 껐습니다. 시험에선 0.604였지만 시험 점수로 규칙을 고르지 않았습니다.</p>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>부정어 범위를 "감성 단어 앞 세 단어"처럼 고정 길이로 정한 것은 VADER(2014)와 같은 종류의 결정입니다.</li>
+    <li>역접 강조 규칙은 시험 점수를 올렸지만 dev에서 이득이 없어 껐습니다. 시험을 미리 보고 푼 셈이 되지 않게 하려는 것입니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="규칙 테스트">
+  <div class="kicker">평가 · 규칙 확인</div>
+  <h2>규칙 테스트 35문장: 규칙이 의도대로 움직이는가</h2>
+  <div class="cols c2">
+    <div>
+      <table class="small">
+        <tr><th>분류 (문장 수)</th><th class="num">① 사전만</th><th class="num">② +부정어</th><th class="num">④ 최종</th></tr>
+        <tr><td>기본 (6)</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+        <tr class="em"><td>부정어 (12)</td><td class="num"><b>0.00</b></td><td class="num"><b>1.00</b></td><td class="num">1.00</td></tr>
+        <tr><td>강조어 (8)</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+        <tr><td>약화어 (3)</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+        <tr><td>이중 부정 (6)</td><td class="num">0.50</td><td class="num">0.67</td><td class="num">0.83</td></tr>
+        <tr><td><b>전체 (35)</b></td><td class="num">0.57</td><td class="num">0.94</td><td class="num"><b>0.97</b></td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:8px">③ +강조어·약화어 열은 ②와 같아 생략. 틀린 하나는 "감동하지 않을 수 없다"</p>
+    </div>
+    <div>
+      <p class="small" style="margin-top:0">강조어는 방향이 원래 맞아 정답률로는 안 보입니다. 그래서 <b>강도</b>를 따로 검사: 11쌍 충족 비율 0.09 → 1.00</p>
+      <table class="xs">
+        <tr><th>있음</th><th class="num">점수</th><th>없음</th><th class="num">점수</th></tr>
+        <tr><td>매우 좋다</td><td class="num">+3</td><td>좋다</td><td class="num">+2</td></tr>
+        <tr><td>너무 지루하다</td><td class="num">−3</td><td>지루하다</td><td class="num">−2</td></tr>
+        <tr><td>개꿀잼</td><td class="num">+3</td><td>꿀잼</td><td class="num">+2</td></tr>
+        <tr><td>조금 지루했다</td><td class="num">−1</td><td>지루했다</td><td class="num">−2</td></tr>
+      </table>
+      <div class="box orange" style="margin-top:10px"><p class="xs" style="margin:0">이 35문장은 <b>보면서 규칙을 고친</b> 문장입니다. 0.97은 "의도대로 동작한다"는 확인이지 일반 성능이 아닙니다. 일반 성능은 다음 장의 NSMC로 봅니다.</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>부정어 문장 12개는 사전만으로는 하나도 못 맞히다가, 부정어 규칙을 넣자 모두 맞힙니다.</li>
+    <li>하지만 이 숫자를 성능이라고 말하면 안 됩니다. 규칙을 만들면서 본 문장이기 때문입니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="NSMC 결과">
+  <div class="kicker">평가 · 실제 리뷰</div>
+  <h2>실제 리뷰에서는 규칙의 효과가 작다: 0.572 → 0.596</h2>
+  <div class="cols c2">
+    <div>
+      <table class="xs">
+        <tr><th>설정</th><th class="num">dev</th><th class="num">test</th><th class="num">test F1</th><th class="num">test 판정률</th><th class="num">test 판정한 것만</th></tr>
+        <tr><td>① 사전 점수 합만</td><td class="num">0.580</td><td class="num">0.572</td><td class="num">0.654</td><td class="num">0.740</td><td class="num">0.773</td></tr>
+        <tr><td>② + 부정어</td><td class="num">0.588</td><td class="num">0.590</td><td class="num">0.672</td><td class="num">0.750</td><td class="num">0.787</td></tr>
+        <tr><td>③ + 강조어·약화어</td><td class="num">0.593</td><td class="num">0.596</td><td class="num">0.674</td><td class="num">0.763</td><td class="num">0.781</td></tr>
+        <tr class="em"><td>④ + 이중 부정 (최종)</td><td class="num">0.593</td><td class="num">0.596</td><td class="num">0.673</td><td class="num">0.764</td><td class="num">0.780</td></tr>
+        <tr><td class="muted">⑤ + 역접 강조 (미채택)</td><td class="num">0.593</td><td class="num">0.604</td><td class="num">0.681</td><td class="num">0.769</td><td class="num">0.785</td></tr>
+      </table>
+      <ul class="xs" style="margin-top:10px">
+        <li>①→④로 예측이 바뀐 리뷰는 1,000개 중 <b>74개</b>뿐. 40개 고쳐지고 16개 망가짐(18개는 틀린 채로 바뀜) → 순이익 24개 = +0.024</li>
+        <li>망가지는 예: "재미 <b>더럽게</b> 없다" → "없다"가 "재미"가 아니라 "더럽"(−2)을 뒤집어 +2, 합 <b>+4(긍정)</b>. ①에서는 −1로 맞혔던 리뷰</li>
+      </ul>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px">
+      <div class="imgwrap"><figure style="width:100%"><img src="../figures/sentiment_score_hist.png" alt="감성 점수 분포"><figcaption>정답 긍정(파랑)은 + 쪽, 부정(빨강)은 − 쪽. 0의 큰 막대가 판정 못 한 리뷰</figcaption></figure></div>
+      <div class="box red"><p class="xs" style="margin:0"><b>가장 큰 문제는 부정어가 아니라 사전에 없는 말</b>: 236개(23.6%)는 사전 단어가 하나도 걸리지 않음. 판정한 리뷰만 보면 0.780</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>중립(점수 0)은 오답으로 셉니다. 아무 쪽으로나 찍으면 운으로 정확도가 부풀려지기 때문입니다. 대신 판정률과 "판정한 것만 정확도"를 함께 보고합니다.</li>
+    <li>규칙 테스트에서는 0.57 → 0.97이었는데, 실제 리뷰에서는 부정어가 들어 있는 문장 자체가 많지 않아 효과가 작습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="감성 오분류">
+  <div class="kicker">실패 분석 · 감성</div>
+  <h2>틀린 404개 = 방향 반대 168 + 판정 못함 236</h2>
+  <div class="cols c2">
+    <table class="xs">
+      <tr><th>리뷰 (정답)</th><th class="num">점수</th><th>원인</th></tr>
+      <tr><td>재미 더럽게없다.. (부정)</td><td class="num">+4</td><td>부정어 범위 오류</td></tr>
+      <tr><td>…상상에 훨씬 못미치는… (부정)</td><td class="num">+2</td><td>동음이의어: 미치다(도달) ≠ 미치다(정신)</td></tr>
+      <tr><td>비키니만 신나게 봤구만유 ㅎㅎ (부정)</td><td class="num">+3</td><td>비꼼</td></tr>
+      <tr><td>…너무 재밌다고 10점 준 분들… (부정)</td><td class="num">+1</td><td>남의 말 인용</td></tr>
+      <tr><td>너무 아프지만 아름답다. (긍정)</td><td class="num">−1</td><td>역접 (⑤를 켜면 맞힘)</td></tr>
+      <tr><td>유치하고 오글거리는맛에 보는거지 (긍정)</td><td class="num">−2</td><td>반어적 칭찬</td></tr>
+      <tr><td>…범죄자는 당당하고 피해자는… (긍정)</td><td class="num">−1</td><td>영화 속 감정 ≠ 영화 평가</td></tr>
+      <tr><td>정작 보여줄 배우는 안 보여주고 (부정)</td><td class="num">+1</td><td>사전 잡음: 배우 +1 (어근 보강)</td></tr>
+    </table>
+    <div>
+      <table class="xs">
+        <tr><th>근본 원인</th><th>규칙으로 고칠 수 있나</th></tr>
+        <tr><td>사전에 없는 말 (속어, 오타, 띄어쓰기 없음)</td><td>일부는. 새 말은 계속 생긴다</td></tr>
+        <tr><td>사전 잡음 (어근 보강, 동음이의어)</td><td>하나 고치면 다른 리뷰가 바뀐다</td></tr>
+        <tr><td>부정어·역접 범위</td><td>문장 구조 분석이 필요</td></tr>
+        <tr><td>비꼼·반어·인용·조건</td><td>거의 불가능. 의도를 알아야 한다</td></tr>
+        <tr><td>영화 내용 vs 영화 평가</td><td>불가능에 가깝다</td></tr>
+      </table>
+      <div class="box blue" style="margin-top:10px"><p class="xs" style="margin:0">방향이 반대인 168개에서 시드 7로 무작위로 뽑은 15건 중 14건과, 판정 못한 리뷰 2개(한 항목)를 분석했습니다. 전체 404건은 <code>logs/sentiment_errors.tsv</code>에 있습니다.</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>단어 하나에 점수 하나를 주는 방식으로는 아래쪽 원인일수록 고치기 어렵습니다.</li>
+    <li>"더럽게"는 여기서 "매우"라는 뜻입니다. 사람은 바로 알지만 사전은 "더럽다"(−2)로 읽습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="보너스 1: 개인정보 마스킹">
+  <div class="kicker">보너스 1</div>
+  <h2>개인정보 마스킹: 모양 + 검증 숫자로 오탐을 거른다</h2>
+  <div class="cols c2">
+    <div>
+      <table class="xs">
+        <tr><th>종류</th><th>마스킹 예</th><th>남긴 부분</th></tr>
+        <tr><td>주민등록번호</td><td>900101-1******</td><td>생년월일·성별</td></tr>
+        <tr><td>카드번호 + Luhn 검사</td><td>4111-****-****-1111</td><td>카드사, 끝 4자리</td></tr>
+        <tr><td>주소</td><td>서울특별시 강남구 ***</td><td>시·군·구 (길이로 추측 못 하게 *** 고정)</td></tr>
+        <tr><td>전화 (추출기 재사용)</td><td>010-****-5678</td><td>명세 예시 방식</td></tr>
+        <tr><td>이메일 (추출기 재사용)</td><td>us*******@example.com</td><td>아이디 앞 2글자, 도메인</td></tr>
+      </table>
+      <p class="small" style="margin-top:10px">기대 출력 <b>12/12 일치</b>. 모델명 1234-5678-9012-3456은 16자리지만 Luhn을 통과하지 못해 가리지 않고, 1588-1234 같은 대표번호도 가리지 않습니다.</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px">
+      <div class="box green"><h3>Luhn (1960 특허)</h3><p class="q xs">"it often happens that an error occurs by transposing two of the digits."</p><p class="xs" style="margin:0">옮겨 적을 때 이웃한 두 숫자의 순서를 바꾸는 실수를 잡으려던 계산입니다. 그냥 더하면 순서를 바꿔도 합이 같으니, 한 자리 건너 2배를 합니다. 특허의 예 48721484는 이 저장소의 <code>luhn_ok</code>도 통과합니다.</p></div>
+      <div class="box orange"><p class="xs" style="margin:0"><b>한계</b>: 아무 16자리 숫자도 10개 중 1개쯤 통과합니다. 반대로 한 자리 잘못 적은 진짜 카드번호는 전혀 가리지 않습니다. 개인정보는 "애매하면 가린다"가 안전하므로, "카드" 같은 주변 단어가 있으면 Luhn과 상관없이 가리는 규칙을 더하는 편이 낫습니다.</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>전화·이메일은 정보 추출기의 정규식을 그대로 가져다 씁니다. 모듈을 나눠 둔 덕분입니다.</li>
+    <li>Luhn 검사는 원래 오타를 잡는 장치인데, 여기서는 "카드번호 모양인가"를 가리는 데 썼습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="TF-IDF 동작">
+  <div class="kicker">구조 3 · 보너스 2의 모델</div>
+  <h2>TF-IDF + 로지스틱 회귀: 사전 없이, 리뷰에서 가중치를 배운다</h2>
+  <div class="cols c12">
+    <div>
+      <p class="xs muted" style="margin:0 0 6px">규칙이 +4로 틀린 "재미 더럽게없다.."(정답 부정). 학습 1,000개, 글자 1~3개 조각</p>
+      <table class="xs">
+        <tr><th>조각</th><th class="num">TF-IDF</th><th class="num">가중치</th><th class="num">기여</th></tr>
+        <tr><td>없</td><td class="num">0.119</td><td class="num">−1.325</td><td class="num">−0.158</td></tr>
+        <tr><td>␣재</td><td class="num">0.130</td><td class="num">+0.751</td><td class="num">+0.097</td></tr>
+        <tr><td>없다.</td><td class="num">0.203</td><td class="num">−0.416</td><td class="num">−0.084</td></tr>
+        <tr><td>.</td><td class="num">0.113</td><td class="num">−0.691</td><td class="num">−0.078</td></tr>
+        <tr><td colspan="3">나머지 25개 + 절편 −0.082</td><td class="num">…</td></tr>
+        <tr class="em"><td colspan="3">합 z → p(긍정) = 1 / (1 + e<sup>0.860</sup>)</td><td class="num">−0.860 → 0.297</td></tr>
+      </table>
+      <p class="xs" style="margin-top:8px">결과 <b>부정(정답)</b>. 26,093개 조각 중 이 문장엔 29개. 규칙은 "더럽"을 "더럽다"(−2)로 읽고 뒤집어 틀렸지만, 이 모델은 "없다", ".." 같은 조각이 부정 리뷰에 많았다는 <b>통계</b>를 배웠습니다.</p>
+      <p class="xs muted" style="margin:6px 0 0">IDF 감 잡기: "영화"는 1,000개 중 321개에 나와 ln(1000÷321) = 1.136, "졸작"은 3개뿐이라 5.809. 드문 말일수록 큰 단서입니다. (설명용으로 시험 표본에서 단어로 센 값. 실제 모델은 학습 표본의 글자 조각에 sklearn 식 ln((1+N)/(1+df))+1)</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/arch_tfidf.png" alt="TF-IDF + 로지스틱 회귀의 동작"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>신경망으로 치면 층이 하나뿐인 가장 작은 모델입니다. 숫자 2만 6천 개를 곱해 더하고 시그모이드에 넣는 것이 전부입니다.</li>
+    <li>IDF는 드문 말일수록 큰 숫자를 줍니다. "영화"는 세 리뷰 중 하나에 나와 단서가 거의 없고, "졸작"은 나오기만 하면 큰 단서입니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="보너스 2: 규칙 vs TF-IDF">
+  <div class="kicker">보너스 2</div>
+  <h2>라벨 100개만 있어도 통계가 규칙을 이긴다</h2>
+  <div class="cols c2">
+    <div>
+      <table class="small">
+        <tr><th>방법</th><th class="num">학습 데이터</th><th class="num">정확도</th></tr>
+        <tr class="em"><td>규칙 기반 (최종)</td><td class="num">0개</td><td class="num">0.596</td></tr>
+        <tr><td>TF-IDF</td><td class="num">10개</td><td class="num">0.550 ± 0.045</td></tr>
+        <tr><td>TF-IDF</td><td class="num">100개</td><td class="num">0.663 ± 0.017</td></tr>
+        <tr><td>TF-IDF</td><td class="num">1,000개</td><td class="num">0.774 ± 0.010</td></tr>
+        <tr><td>TF-IDF</td><td class="num">10,000개</td><td class="num">0.831</td></tr>
+        <tr><td>혼합: 규칙, 점수 0이면 TF-IDF</td><td class="num">1,000개</td><td class="num">0.767</td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:8px">10/100/1,000개는 시드를 바꿔 5번 평균. 시험·dev와 글이 같은 리뷰 875개를 학습 풀에서 뺐습니다(NSMC는 train과 test에 같은 글이 있음).</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px">
+      <div class="imgwrap"><figure style="width:100%"><img src="../figures/rule_vs_tfidf.png" alt="규칙 vs TF-IDF"></figure></div>
+      <div class="box orange"><p class="xs" style="margin:0"><b>예상과 달랐던 점</b>: 혼합(0.767)이 같은 데이터의 TF-IDF 단독(0.786)보다 낮았습니다. 규칙이 판정한 764개에서 규칙 0.780, TF-IDF 0.805. 규칙이 판정할 수 있는 리뷰는 TF-IDF에게도 쉬운 리뷰였습니다.</p></div>
+    </div>
+  </div>
+  <p class="xs" style="margin-top:8px">Pang 외(2002)도 같은 실험을 했습니다. 사람이 고른 단어 목록은 영화 리뷰에서 58%·64%, 기계 학습은 그보다 높았습니다.</p>
+  <div class="speaker"><ul>
+    <li>두 선은 학습 데이터 약 25개 근처에서 만납니다. 10개와 100개 사이를 로그 눈금으로 이은 대략적인 값입니다.</li>
+    <li>규칙이 이기는 곳은 라벨이 거의 없을 때와, 왜 그렇게 판정했는지 설명해야 할 때입니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="보너스 3: 대상별 감성">
+  <div class="kicker">보너스 3 · 구조 4</div>
+  <h2>대상별 감성: 절로 나누고, 대상에 맞는 사전으로</h2>
+  <div class="imgwrap" style="max-height:300px"><figure style="width:100%"><img src="../figures/arch_aspect.png" alt="대상별 감성의 동작 순서"></figure></div>
+  <div class="cols c2" style="flex:none; margin-top:10px">
+    <table class="xs">
+      <tr><th>입력</th><th>결과</th></tr>
+      <tr><td>음식은 맛있는데 가격이 비싸요</td><td>음식 긍정(+2), 가격 부정(−2)</td></tr>
+      <tr><td>가격은 싼데 화질이 나빠요</td><td>가격 긍정 ("싸다"가 가격에서는 +2), 품질 부정</td></tr>
+      <tr><td>(실패) 가격 대비 품질은 괜찮은데…</td><td><b>가격</b> 긍정 (정답은 <b>품질</b>)</td></tr>
+    </table>
+    <div class="box blue"><p class="xs" style="margin:0">결과 <b>15문장 중 14문장</b>, (대상, 감성) 쌍 <b>28/29</b>. 나누지 않고 한 번에 계산하면 "가격은 싼데 화질이 나빠요"는 −2(부정)가 되어 "가격은 좋다"가 사라집니다. 대상 명사가 없는 "맛있지만 비싸요"는 대상을 못 찾아 0(중립)입니다.</p></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>대상 10가지(음식, 가격, 배송, 서비스, 분위기, 품질, 연기, 스토리, 영상, 음악)를 정했습니다.</li>
+    <li>실패는 "가격 대비"가 "품질"을 꾸미는 말이라는 것을 모르기 때문입니다. 문장 구조를 봐야 풀 수 있습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="실제 도구와 비교">
+  <div class="kicker">프레임워크 비교</div>
+  <h2>실제 도구도 결국 규칙 → 통계 → 딥러닝의 사다리 위에 있다</h2>
+  <div class="cols c2">
+    <div>
+      <p class="small" style="margin-top:0"><b>전화번호</b> (133문장, 정답 33개)</p>
+      <table class="xs">
+        <tr><th>도구</th><th class="num">정밀도</th><th class="num">재현율</th></tr>
+        <tr><td>우리 정규식 2개</td><td class="num">1.000</td><td class="num">0.909</td></tr>
+        <tr><td>phonenumbers (나라별 규칙표)</td><td class="num">1.000</td><td class="num">0.939</td></tr>
+      </table>
+      <p class="xs" style="margin-top:6px">차이는 "+82 (0)10 9999 8888" 한 문장. phonenumbers도 사람들이 수년간 모은 <b>규칙 기반</b>입니다.</p>
+      <p class="small" style="margin-top:12px"><b>감성</b> (NSMC 1,000개)</p>
+      <table class="xs">
+        <tr><th>도구</th><th class="num">정확도</th><th class="num">판정률</th></tr>
+        <tr><td>우리 규칙</td><td class="num">0.596</td><td class="num">0.764</td></tr>
+        <tr><td>VADER (영어 사전 7,506개)</td><td class="num">0.011</td><td class="num">0.013</td></tr>
+        <tr><td>sklearn TF-IDF (시드 42)</td><td class="num">0.786</td><td class="num">1.000</td></tr>
+      </table>
+      <p class="xs" style="margin-top:6px">VADER는 섞인 영어 단어(good, best…) 덕에 13개에만 점수를 냈습니다. 사전 도구는 <b>사전의 언어와 분야를 벗어나면 아무것도 모릅니다</b>.</p>
+    </div>
+    <div>
+      <table class="xs">
+        <tr><th></th><th>규칙 (우리)</th><th>TF-IDF (우리)</th><th>사전 학습 모델</th></tr>
+        <tr><td>데이터</td><td>라벨 0개</td><td>라벨 수백~수만</td><td>대량의 글 + 라벨 수천 이상</td></tr>
+        <tr><td>NSMC</td><td>0.596</td><td>0.774 ~ 0.831</td><td>약 0.90~0.92 (보고 값)</td></tr>
+        <tr><td>문장당 속도</td><td>0.6~4.6ms</td><td>1.1~9.3ms</td><td>보통 GPU</td></tr>
+        <tr><td>설명</td><td>높음: 맛있다 +2 × 않 −1 × 정말 1.5</td><td>중간: 조각별 기여도</td><td>낮음: 약 1억 개 숫자</td></tr>
+        <tr><td>고치기</td><td>사전 한 줄, 규칙 하나</td><td>데이터 모아 재학습</td><td>데이터 모아 미세 조정</td></tr>
+      </table>
+      <div class="box" style="margin-top:10px"><p class="xs" style="margin:0">VADER는 구조가 이 과제와 같습니다: good +0.44 → very good +0.49 → not good −0.34. 우리 좋다 +2 → 매우 좋다 +3 → 좋지 않다 −2와 방향이 똑같이 움직입니다.</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>phonenumbers와 VADER는 실행할 때만 임시로 설치해 같은 입력으로 직접 쟀습니다. 사전 학습 모델 값은 각 공식 저장소의 보고 값이고, 직접 재지 않았습니다.</li>
+    <li>시간은 실행마다 3~5배씩 흔들려서 세 번 실행한 범위로 적었습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="유지보수와 규칙의 자리">
+  <div class="kicker">한계 분석</div>
+  <h2>규칙을 고치면 다른 곳이 깨진다: 직접 겪은 일</h2>
+  <div class="cols c2">
+    <div>
+      <h3>유지보수가 어려웠던 순간</h3>
+      <ul class="xs">
+        <li><b>고친 곳이 엉뚱한 곳을 깨뜨림</b>: "원인, 원래"를 거르려고 "원 뒤에 한글 금지"로 썼더니 "50,000원을", "만원짜리"를 모두 놓침</li>
+        <li><b>뺀 단어가 다른 모양으로 새어 나옴</b>: "기대"를 뺐지만 "기대했건만"은 기대 + 하 → "기대하다"(+1)로 다시 걸림</li>
+        <li><b>규칙 순서</b>: "없다"는 감성 단어(−1)이면서 부정어. 뒤집을 대상이 없을 때만 사전 점수로</li>
+        <li><b>사전 합치기 순서</b>: 도메인의 "울다" +1을 어절 매칭 "울고"(−2)가 이김 → 0.594 → 0.596</li>
+        <li><b>형태소 분석기에 묶임</b>: "는데"가 는 + 데로 잘림 → uv.lock으로 버전 고정</li>
+      </ul>
+      <p class="xs muted">회귀 방지: 테스트 먼저 추가 → pytest 60개 통과 → 평가 세트 층 나누기 → RuleConfig 스위치 → 사전 변경 이유 기록</p>
+    </div>
+    <div>
+      <h3>그래도 규칙이 맞는 곳</h3>
+      <table class="xs">
+        <tr><th>상황</th><th>이 과제의 근거</th></tr>
+        <tr><td>형식이 표준으로 정해진 정보</td><td>블라인드 정밀도 1.000</td></tr>
+        <tr><td>라벨 데이터가 거의 없을 때</td><td>규칙 0.596 &gt; 학습 10개 TF-IDF 0.550</td></tr>
+        <tr><td>이유를 설명해야 할 때 (개인정보, 금융)</td><td>explain()의 계산 과정 출력</td></tr>
+        <tr><td>검증 규칙이 있는 값</td><td>Luhn으로 모델명을 카드로 오인하지 않음</td></tr>
+        <tr><td>ML의 전처리·후처리</td><td>감성에서는 혼합(0.767)이 TF-IDF 단독(0.786)보다 낮았음</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>규칙 기반의 진짜 비용은 처음 만들 때가 아니라 고칠 때 나옵니다. 하나 고치면 다른 곳이 바뀝니다.</li>
+    <li>그래서 규칙을 스위치로 만들고, 고치기 전에 "되어야 하는 예"와 "되면 안 되는 예"를 테스트로 먼저 적었습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="계보">
+  <div class="kicker">계보</div>
+  <h2>이 과제의 방법: 감성은 ①·②, 정보 추출은 ① 칸에 있다</h2>
+  <div class="imgwrap"><figure style="width:100%"><img src="../figures/method_lineage.png" alt="감성 분석과 정보 추출의 방법론 계보"><figcaption>(가) 감성 분석, (나) 정보 추출. 빨간 테두리가 이 과제가 직접 쓰는 방법. 실선은 직접 고치거나 넓힌 관계, 점선은 생각을 물려받은 관계</figcaption></figure></div>
+  <div class="speaker"><ul>
+    <li>감성 분석: ① 사전·규칙(Hu &amp; Liu 2004 → VADER 2014 → KNU 2018), ② 단어 세기 + 지도학습(Pang 외 2002), ③ 단어 벡터 + 신경망(Socher 2013, Kim 2014), ④ 사전 학습 트랜스포머(BERT 2019 → KcELECTRA).</li>
+    <li>정보 추출: ① 정규식·패턴(Kleene, Thompson, MUC-6), ② CRF, ③ BiLSTM-CRF, ④ BERT. 1990년대 MUC-6 시스템도 대부분 패턴 인식기를 여러 단계로 쌓은 것이었습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="갈래마다 얻는 것">
+  <div class="kicker">계보 · 숫자</div>
+  <h2>갈래가 바뀔 때마다 무엇을 얻었나</h2>
+  <div class="cols c2">
+    <div>
+      <table class="xs">
+        <tr><th>NSMC 감성</th><th>갈래</th><th class="num">정확도</th></tr>
+        <tr class="em"><td>이 과제 규칙 기반</td><td>①</td><td class="num">0.596</td></tr>
+        <tr class="em"><td>이 과제 TF-IDF (1,000 / 10,000개)</td><td>②</td><td class="num">0.774 / 0.831</td></tr>
+        <tr><td>KoBERT (2019)</td><td>④</td><td class="num">0.896 ~ 0.901</td></tr>
+        <tr><td>KcELECTRA-base-v2022</td><td>④</td><td class="num">0.920</td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:6px">④는 각 공식 저장소의 보고 값(시험 50,000개 기준). 이 과제는 그중 1,000개 표본이라 바로 비교하면 안 되고, 차이의 크기만 봅니다.</p>
+    </div>
+    <div>
+      <table class="xs">
+        <tr><th>이 과제의 실패</th><th>뒤 갈래가 겨냥한 것</th></tr>
+        <tr><td>사전 단어 없음 236개</td><td>② 사전 없이 데이터에서 가중치 (판정률 1.000). ④ KcBERT는 댓글로 사전 학습</td></tr>
+        <tr><td>부정어 범위 (더럽게 없다)</td><td>③ Socher 외: 구문 트리에서 범위를 배움</td></tr>
+        <tr><td>동음이의어 (미치다, 배우)</td><td>③·④ 같은 단어도 문맥마다 다른 숫자</td></tr>
+        <tr><td>비꼼·인용·대상 구분</td><td>④가 가장 잘 다루지만 완전히 풀지 못함</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="box orange" style="margin-top:14px"><p class="xs" style="margin:0"><b>정직한 한계</b>: 사전 학습 모델은 이 저장소에서 돌려 보지 않았습니다. 오른쪽 표는 "그 방법이 겨냥한 문제"이지 "이 과제의 실패를 실제로 고쳤다"는 측정이 아닙니다. 사전 학습 모델도 NSMC에서 100개 중 8~10개는 틀리고, 판정 이유를 사람이 따라갈 수 없습니다.</p></div>
+  <div class="speaker"><ul>
+    <li>KcBERT 저장소는 NSMC 같은 댓글 데이터가 "구어체 특징에 신조어가 많다"고 적었습니다. 이 과제에서 판정 못 한 23.6%의 원인과 같습니다.</li>
+    <li>정보 추출 쪽 영어 개체명 인식(CoNLL-2003)은 대상이 달라 이 과제의 0.972와 비교하지 않았습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="정리">
+  <div class="kicker">정리</div>
+  <h2>규칙으로 언어를 정의할 수 있는가?</h2>
+  <div class="cols c2">
+    <div class="box blue">
+      <h3>모양이 정해진 정보: 거의 된다</h3>
+      <ul class="small">
+        <li>블라인드 정밀도 <b>1.000</b>, 재현율 <b>0.945</b></li>
+        <li>놓친 것은 "떠올리지 못한 모양"(연도 없는 날짜, 유로)</li>
+        <li>Luhn 같은 검증 규칙과 합치면 오탐도 거른다</li>
+        <li>실제 도구(phonenumbers, Presidio)도 이 부분은 규칙</li>
+      </ul>
+    </div>
+    <div class="box orange">
+      <h3>기분: 절반 정도만 된다</h3>
+      <ul class="small">
+        <li>정확도 <b>0.596</b>, 판정 못 함 <b>23.6%</b></li>
+        <li>부정어 규칙은 테스트에서 0.00 → 1.00, 실제 리뷰에서는 +0.018 (규칙 전부 합쳐 +0.024)</li>
+        <li>라벨 100개짜리 TF-IDF(0.663)가 이미 앞선다</li>
+        <li>비꼼·인용·문맥은 단어 점수로 표현할 수 없다</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box" style="margin-top:16px"><p class="small" style="margin:0"><b>개선 아이디어</b>: 한글 숫자 전처리 · 기준일로 연도 채우기 · 의존 구문 분석으로 부정어 범위 · 규칙 점수를 TF-IDF 모델의 특징 하나로 넣기 · 어근 보강 대신 dev에서 확인한 어근만 추가</p></div>
+  <p class="xs muted" style="margin-top:14px">모든 숫자는 logs/에 있고 다시 만들 수 있습니다. 자세한 설명: README.md, 처음부터 공부하는 순서: STUDY.md</p>
+  <div class="speaker"><ul>
+    <li>규칙은 빠르고, 데이터가 필요 없고, 이유를 설명할 수 있습니다. 대신 사람이 떠올린 만큼만 압니다.</li>
+    <li>감사합니다. 질문 받겠습니다.</li>
+  </ul></div>
+</section>
+
+
+
+</div></div>
+
+<div id="notes"><h4>발표자 노트</h4><div id="notes-body"></div></div>
+<div id="help">← → 이동 · N 노트 · O 전체 보기 · F 전체 화면</div>
+<div id="hud">
+  <button id="prev" aria-label="이전">←</button>
+  <span id="counter">1 / 1</span>
+  <button id="next" aria-label="다음">→</button>
+  <button id="notes-btn">노트</button>
+</div>
+
+<script>
+(function () {
+  const deck = document.getElementById('deck');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const notes = document.getElementById('notes');
+  const notesBody = document.getElementById('notes-body');
+  let i = 0;
+
+  slides.forEach((s, k) => {
+    const f = document.createElement('div');
+    f.className = 'footer';
+    f.innerHTML = '<span>A4-2 · ' + (s.dataset.title || '') + '</span><span>' + (k + 1) + ' / ' + slides.length + '</span>';
+    s.appendChild(f);
+  });
+
+  function fit() {
+    if (document.body.classList.contains('overview')) return;
+    const s = Math.min(window.innerWidth / 1320, window.innerHeight / 760);
+    deck.style.transform = 'scale(' + s + ')';
+  }
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    const sp = slides[i].querySelector('.speaker');
+    notesBody.innerHTML = sp ? sp.innerHTML : '<p>노트 없음</p>';
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  }
+
+  function toggleOverview() {
+    const on = document.body.classList.toggle('overview');
+    if (!on) { fit(); show(i); }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (document.body.classList.contains('overview')) {
+      if (k === 'o' || k === 'O' || k === 'Escape') toggleOverview();
+      return;
+    }
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); show(i + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'n' || k === 'N') notes.classList.toggle('show');
+    else if (k === 'o' || k === 'O') toggleOverview();
+    else if (k === 'f' || k === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+
+  slides.forEach((s, k) => s.addEventListener('click', () => {
+    if (document.body.classList.contains('overview')) { i = k; toggleOverview(); }
+  }));
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('notes-btn').onclick = () => notes.classList.toggle('show');
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => {
+    const n = parseInt((location.hash || '').slice(1), 10);
+    if (!isNaN(n) && n - 1 !== i) show(n - 1);
+  });
+
+  const start = parseInt((location.hash || '').slice(1), 10);
+  fit();
+  show(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>
