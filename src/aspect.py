@@ -35,7 +35,7 @@ _TERM2ASPECT = {t: a for a, terms in ASPECTS.items() for t in terms}
 
 # 대상별로 뜻이 달라지는 단어 (일반 사전 점수를 덮어씀)
 ASPECT_LEXICON: dict[str, dict[str, float]] = {
-    # 키는 Kiwi가 자른 형태소 기준: '합리적'은 '합리/NNG + 적/XSN'으로 잘리므로 '합리'로 적는다.
+    # 키는 형태소 분석기(Komoran)가 자른 형태소 기준: '합리적'은 '합리/NNG + 적/XSN'으로 잘리므로 '합리'로 적는다.
     "가격": {"비싸다": -2, "싸다": 2, "저렴하다": 2, "착하다": 2, "합리": 2, "부담": -1},
     "배송": {"빠르다": 2, "느리다": -2, "늦다": -2, "꼼꼼하다": 2},
     "음식": {"짜다": -2, "싱겁다": -1, "달다": 1},
@@ -43,7 +43,7 @@ ASPECT_LEXICON: dict[str, dict[str, float]] = {
     "음악": {"크다": -1},
 }
 
-SPLIT_EC = {"는데", "은데", "ᆫ데", "지만", "고", "나", "으나", "며", "으며", "어서", "아서"}
+SPLIT_EC = {"는데", "은데", "ㄴ데", "ᆫ데", "지만", "고", "나", "으나", "며", "으며", "어서", "아서"}  # Komoran은 '싼데'를 싸 + ㄴ데로 자른다
 SPLIT_TAGS = {"SF", "SP"}
 SPLIT_MAJ = {"하지만", "그런데", "그러나", "근데", "그리고"}
 
@@ -65,10 +65,10 @@ def _analyzer_for(aspect: str) -> SentimentAnalyzer:
 
 def split_clauses(text: str) -> list[str]:
     """연결어미·문장부호 바로 뒤에서 문장을 자른다."""
-    kiwi = _analyzer_for("전체").kiwi
+    tokenizer = _analyzer_for("전체").tokenizer
     cuts = [0]
     prev = None
-    tokens = kiwi.tokenize(text)
+    tokens = tokenizer.tokenize(text)
     for i, t in enumerate(tokens):
         etm_de = t.form == "데" and t.tag == "NNB" and prev is not None and prev.tag == "ETM"
         # '보고 싶다', '먹어서 보니'처럼 바로 뒤가 보조용언(VX)이면 한 덩어리이므로 자르지 않는다.
@@ -84,8 +84,8 @@ def split_clauses(text: str) -> list[str]:
 
 
 def find_aspect(clause: str) -> str | None:
-    kiwi = _analyzer_for("전체").kiwi
-    for t in kiwi.tokenize(clause):
+    tokenizer = _analyzer_for("전체").tokenizer
+    for t in tokenizer.tokenize(clause):
         if t.tag.startswith("NN") or t.tag == "SL":
             if t.form in _TERM2ASPECT:
                 return _TERM2ASPECT[t.form]

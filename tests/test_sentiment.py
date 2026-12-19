@@ -52,7 +52,7 @@ def test_mixed_label(a):
     assert a.analyze("가격 대비 품질은 괜찮은데 배송이 너무 느려요").label == "복합"
 
 
-def test_aspect_price_word_split_by_kiwi():
+def test_aspect_price_word_split_by_morpheme():
     # '합리적'은 '합리/NNG + 적/XSN'으로 잘리므로 가격 사전의 '합리'로 잡혀야 한다
     from src.aspect import analyze_aspects
 
@@ -68,7 +68,7 @@ def test_clause_not_split_before_auxiliary_verb():
 
 
 def test_explain_shows_every_sign_flip(a):
-    # 이중 부정은 두 번 뒤집혀 부호가 +로 돌아오지만, 계산 줄에는 (-1)이 두 번 보여야 한다
-    out = a.explain("영화가 재미없는 건 아니야")
-    assert "계산: (+2) × (-1) × (-1) × 0.5 = +1" in out
+    # 이중 부정은 두 번 뒤집혀 부호가 제자리로 돌아오지만, 계산 줄에는 (-1)이 두 번 보여야 한다
+    out = a.explain("지루하지 않은 건 아니었다")
+    assert "계산: (-2) × (-1) × (-1) × 0.5 = -1" in out
     assert "계산: (+2) × (-1) × 1.5 = -3" in a.explain("이 식당은 정말 맛있지 않았어요")

@@ -4,7 +4,8 @@ version = "0.1.0"
 description = "규칙 기반 정보 추출(정규표현식)과 감성 사전 기반 감성 분석"
 requires-python = ">=3.10"
 dependencies = [
-    "kiwipiepy>=0.20",
+    "jdk4py>=25.0.5.1",
+    "konlpy>=0.6.0",
     "matplotlib>=3.8",
     "numpy>=1.26",
     "pandas>=2.2",

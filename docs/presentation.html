@@ -149,8 +149,8 @@ body.overview #notes, body.overview #help { display: none; }
   <p class="muted" style="font-size:21px">정규표현식으로 이메일·전화·날짜·금액·URL을 찾아 한 모양으로 바꾸고, 감성 사전과 부정어·강조어 규칙으로 문장의 좋음/나쁨을 계산합니다. 질문은 하나입니다. "규칙으로 언어를 정의할 수 있는가?"</p>
   <div style="display:flex; gap:56px; margin-top:34px">
     <div class="stat"><span class="big" style="font-size:52px">1.000</span><span class="label">정보 추출 블라인드 정밀도 (재현율 0.945)</span></div>
-    <div class="stat"><span class="big" style="font-size:52px">0.596</span><span class="label">감성 분석 정확도 (NSMC 1,000개)</span></div>
-    <div class="stat"><span class="big" style="font-size:52px">23.6%</span><span class="label">사전 단어가 하나도 없어 판정 못 한 리뷰</span></div>
+    <div class="stat"><span class="big" style="font-size:52px">0.582</span><span class="label">감성 분석 정확도 (NSMC 1,000개)</span></div>
+    <div class="stat"><span class="big" style="font-size:52px">25.7%</span><span class="label">사전 단어가 하나도 없어 판정 못 한 리뷰</span></div>
   </div>
   <p class="muted small" style="margin-top:40px">github.com/ashofrondol/codyssey_A4-2 · 키보드 ← → 이동 · N 발표자 노트 · O 전체 보기</p>
   <div class="speaker"><ul>
@@ -179,7 +179,7 @@ body.overview #notes, body.overview #help { display: none; }
 
 음식은 맛있는데 가격이 비싸요
 맛있(+2) + 비싸(−2) = <span class="k">0 → 복합</span></pre>
-      <p class="small" style="margin:0">실제 영화 리뷰 1,000개에서 <b>정확도 0.596</b>. 4개 중 1개는 사전 단어가 하나도 없어 판정조차 못 했습니다.</p>
+      <p class="small" style="margin:0">실제 영화 리뷰 1,000개에서 <b>정확도 0.582</b>. 4개 중 1개는 사전 단어가 하나도 없어 판정조차 못 했습니다.</p>
     </div>
   </div>
   <div class="box" style="margin-top:14px"><p class="small" style="margin:0"><b>왜 갈렸나</b>: 이메일·날짜는 "모양이 곧 정의"입니다. 기분은 같은 단어도 문맥(비꼼, 인용, "더럽게 재미없다")에 따라 뜻이 바뀌고, 새 말이 계속 생깁니다. 오늘 발표는 이 차이를 숫자로 보여 드리는 과정입니다.</p></div>
@@ -203,7 +203,7 @@ body.overview #notes, body.overview #help { display: none; }
   <div class="cols c3" style="margin-top:14px; flex:none">
     <div class="box"><p class="xs" style="margin:0"><b>"어려운" 23문장</b>: 일부러 규칙 밖의 표현을 넣음. 그중 8문장은 정보가 없어 <b>아무것도 찾으면 안 되는</b> 문장(계좌번호, 주문번호, 버전 번호, 3원칙…)</p></div>
     <div class="box"><p class="xs" style="margin:0"><b>NSMC</b>: 별점 1~4는 부정, 9~10은 긍정. 5~8점 리뷰는 원래 빠져 있어 정답에 "중립"이 없음. 아무렇게나 찍어도 0.5</p></div>
-    <div class="box orange"><p class="xs" style="margin:0"><b>예외 하나 공개</b>: 시험 세트 오분류를 읽다가 발견한 버그(도메인 단어 덮어쓰기 미적용)를 고침. 0.594 → 0.596</p></div>
+    <div class="box orange"><p class="xs" style="margin:0"><b>예외 하나 공개</b>: 시험 세트 오분류를 읽다가 발견한 버그(도메인 단어 덮어쓰기 미적용)를 고침. 0.594 → 0.596 (당시 Kiwi 기준)</p></div>
   </div>
   <div class="speaker"><ul>
     <li>규칙을 만든 사람이 직접 쓴 테스트는 규칙에 맞춰 쓰기 쉬워서 점수가 부풀려집니다. 그래서 블라인드 세트를 따로 두었습니다.</li>
@@ -370,7 +370,7 @@ body.overview #notes, body.overview #help { display: none; }
     <div>
       <table class="xs">
         <tr><th>단계</th><th>"이 식당은 정말 맛있지 않았어요"</th></tr>
-        <tr><td>① 형태소 (Kiwi)</td><td>이, 식당, 은, <b>정말</b>, <b>맛있</b>, 지, <b>않</b>, 었, 어요</td></tr>
+        <tr><td>① 형태소 (KoNLPy Komoran)</td><td>이, 식당, 은, <b>정말</b>, <b>맛있</b>, 지, <b>않</b>, 았, 어요</td></tr>
         <tr><td>② 사전 점수</td><td>맛있다 +2</td></tr>
         <tr><td>③ 규칙 역할</td><td>정말 = 강조 ×1.5, 않 = 부정 ×(−1)</td></tr>
         <tr class="em"><td>④ 합산 → ⑤ 판정</td><td>(+2) × (−1) × 1.5 = <b>−3</b> → 부정</td></tr>
@@ -397,14 +397,14 @@ body.overview #notes, body.overview #help { display: none; }
       <tr><td>앞에서 뒤집기: 안, 못</td><td>바로 뒤 어절</td><td><b>안</b> 좋다 → −2</td></tr>
       <tr><td>부정 접두사: 불, 비, 무, 몰</td><td>같은 어절</td><td><b>불</b>친절 → −2</td></tr>
       <tr><td>강조어 18개 / 약화어 6개</td><td>뒤 두 어절의 첫 감성 단어</td><td><b>매우</b> 좋다 +3, <b>조금</b> 지루 −1</td></tr>
-      <tr class="em"><td>이중 부정 (단일 패턴)</td><td>~ㄴ 건 아니다, 세 어절 앞</td><td>재미<b>없</b>는 <b>건 아니</b>야 → (+2)(−1)(−1)(0.5) = <b>+1</b></td></tr>
+      <tr class="em"><td>이중 부정 (단일 패턴)</td><td>~ㄴ 건 아니다, 세 어절 앞</td><td>지루하지 <b>않</b>은 <b>건 아니</b>었다 → (−2)(−1)(−1)(0.5) = <b>−1</b></td></tr>
       <tr><td>경계</td><td colspan="2">마침표, 쉼표, ~지만, ~는데 를 넘지 않음</td></tr>
     </table>
     <div style="display:flex; flex-direction:column; gap:10px">
       <div class="box"><p class="xs" style="margin:0"><b>이중 부정을 ×0.5로</b>: "재미없는 건 아니야"는 "재미있다"가 아니라 "그럭저럭 볼 만하다"는 완곡한 말. 긍정으로 돌리되 강도를 절반으로.</p></div>
       <div class="box orange"><p class="xs" style="margin:0"><b>못 잡는 이중 부정</b>: "감동하지 <b>않을 수 없다</b>" → −3(부정). ~지 않을 수 없다, ~ㄹ 리가 없다… 모양이 많고 범위가 제각각이라 하나씩 적어야 합니다.</p></div>
       <div class="box green"><p class="xs" style="margin:0"><b>부호 뒤집기의 문제 (Taboada 외 2011)</b>: "명작은 아니다" = (+3)(−1) = −3으로 "졸작"과 같아집니다. 논문은 뒤집는 대신 정해진 만큼 반대쪽으로 <b>옮기는</b> 방법을 썼습니다. 이 과제는 명세 예시(−3)를 따랐습니다.</p></div>
-      <p class="xs muted" style="margin:0">역접 강조(~지만 뒤 ×1.5)는 dev 0.593 → 0.593이라 껐습니다. 시험에선 0.604였지만 시험 점수로 규칙을 고르지 않았습니다.</p>
+      <p class="xs muted" style="margin:0">역접 강조(~지만 뒤 ×1.5)는 dev 0.553 → 0.553이라 껐습니다. 시험에선 0.590이었지만 시험 점수로 규칙을 고르지 않았습니다.</p>
     </div>
   </div>
   <div class="speaker"><ul>
@@ -424,8 +424,8 @@ body.overview #notes, body.overview #help { display: none; }
         <tr class="em"><td>부정어 (12)</td><td class="num"><b>0.00</b></td><td class="num"><b>1.00</b></td><td class="num">1.00</td></tr>
         <tr><td>강조어 (8)</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td></tr>
         <tr><td>약화어 (3)</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td></tr>
-        <tr><td>이중 부정 (6)</td><td class="num">0.50</td><td class="num">0.67</td><td class="num">0.83</td></tr>
-        <tr><td><b>전체 (35)</b></td><td class="num">0.57</td><td class="num">0.94</td><td class="num"><b>0.97</b></td></tr>
+        <tr><td>이중 부정 (6)</td><td class="num">0.33</td><td class="num">0.67</td><td class="num">0.83</td></tr>
+        <tr><td><b>전체 (35)</b></td><td class="num">0.54</td><td class="num">0.94</td><td class="num"><b>0.97</b></td></tr>
       </table>
       <p class="xs muted" style="margin-top:8px">③ +강조어·약화어 열은 ②와 같아 생략. 틀린 하나는 "감동하지 않을 수 없다"</p>
     </div>
@@ -449,43 +449,43 @@ body.overview #notes, body.overview #help { display: none; }
 
 <section class="slide" data-title="NSMC 결과">
   <div class="kicker">평가 · 실제 리뷰</div>
-  <h2>실제 리뷰에서는 규칙의 효과가 작다: 0.572 → 0.596</h2>
+  <h2>실제 리뷰에서는 규칙의 효과가 작다: 0.562 → 0.582</h2>
   <div class="cols c2">
     <div>
       <table class="xs">
         <tr><th>설정</th><th class="num">dev</th><th class="num">test</th><th class="num">test F1</th><th class="num">test 판정률</th><th class="num">test 판정한 것만</th></tr>
-        <tr><td>① 사전 점수 합만</td><td class="num">0.580</td><td class="num">0.572</td><td class="num">0.654</td><td class="num">0.740</td><td class="num">0.773</td></tr>
-        <tr><td>② + 부정어</td><td class="num">0.588</td><td class="num">0.590</td><td class="num">0.672</td><td class="num">0.750</td><td class="num">0.787</td></tr>
-        <tr><td>③ + 강조어·약화어</td><td class="num">0.593</td><td class="num">0.596</td><td class="num">0.674</td><td class="num">0.763</td><td class="num">0.781</td></tr>
-        <tr class="em"><td>④ + 이중 부정 (최종)</td><td class="num">0.593</td><td class="num">0.596</td><td class="num">0.673</td><td class="num">0.764</td><td class="num">0.780</td></tr>
-        <tr><td class="muted">⑤ + 역접 강조 (미채택)</td><td class="num">0.593</td><td class="num">0.604</td><td class="num">0.681</td><td class="num">0.769</td><td class="num">0.785</td></tr>
+        <tr><td>① 사전 점수 합만</td><td class="num">0.542</td><td class="num">0.562</td><td class="num">0.649</td><td class="num">0.725</td><td class="num">0.775</td></tr>
+        <tr><td>② + 부정어</td><td class="num">0.549</td><td class="num">0.580</td><td class="num">0.666</td><td class="num">0.736</td><td class="num">0.788</td></tr>
+        <tr><td>③ + 강조어·약화어</td><td class="num">0.553</td><td class="num">0.582</td><td class="num">0.666</td><td class="num">0.742</td><td class="num">0.784</td></tr>
+        <tr class="em"><td>④ + 이중 부정 (최종)</td><td class="num">0.553</td><td class="num">0.582</td><td class="num">0.665</td><td class="num">0.743</td><td class="num">0.783</td></tr>
+        <tr><td class="muted">⑤ + 역접 강조 (미채택)</td><td class="num">0.553</td><td class="num">0.590</td><td class="num">0.672</td><td class="num">0.750</td><td class="num">0.787</td></tr>
       </table>
       <ul class="xs" style="margin-top:10px">
-        <li>①→④로 예측이 바뀐 리뷰는 1,000개 중 <b>74개</b>뿐. 40개 고쳐지고 16개 망가짐(18개는 틀린 채로 바뀜) → 순이익 24개 = +0.024</li>
+        <li>①→④로 예측이 바뀐 리뷰는 1,000개 중 <b>70개</b>뿐. 36개 고쳐지고 16개 망가짐(18개는 틀린 채로 바뀜) → 순이익 20개 = +0.020</li>
         <li>망가지는 예: "재미 <b>더럽게</b> 없다" → "없다"가 "재미"가 아니라 "더럽"(−2)을 뒤집어 +2, 합 <b>+4(긍정)</b>. ①에서는 −1로 맞혔던 리뷰</li>
       </ul>
     </div>
     <div style="display:flex; flex-direction:column; gap:10px">
       <div class="imgwrap"><figure style="width:100%"><img src="../figures/sentiment_score_hist.png" alt="감성 점수 분포"><figcaption>정답 긍정(파랑)은 + 쪽, 부정(빨강)은 − 쪽. 0의 큰 막대가 판정 못 한 리뷰</figcaption></figure></div>
-      <div class="box red"><p class="xs" style="margin:0"><b>가장 큰 문제는 부정어가 아니라 사전에 없는 말</b>: 236개(23.6%)는 사전 단어가 하나도 걸리지 않음. 판정한 리뷰만 보면 0.780</p></div>
+      <div class="box red"><p class="xs" style="margin:0"><b>가장 큰 문제는 부정어가 아니라 사전에 없는 말</b>: 257개(25.7%)는 사전 단어가 하나도 걸리지 않음. 판정한 리뷰만 보면 0.783</p></div>
     </div>
   </div>
   <div class="speaker"><ul>
     <li>중립(점수 0)은 오답으로 셉니다. 아무 쪽으로나 찍으면 운으로 정확도가 부풀려지기 때문입니다. 대신 판정률과 "판정한 것만 정확도"를 함께 보고합니다.</li>
-    <li>규칙 테스트에서는 0.57 → 0.97이었는데, 실제 리뷰에서는 부정어가 들어 있는 문장 자체가 많지 않아 효과가 작습니다.</li>
+    <li>규칙 테스트에서는 0.54 → 0.97이었는데, 실제 리뷰에서는 부정어가 들어 있는 문장 자체가 많지 않아 효과가 작습니다.</li>
   </ul></div>
 </section>
 
 <section class="slide" data-title="감성 오분류">
   <div class="kicker">실패 분석 · 감성</div>
-  <h2>틀린 404개 = 방향 반대 168 + 판정 못함 236</h2>
+  <h2>틀린 418개 = 방향 반대 161 + 판정 못함 257</h2>
   <div class="cols c2">
     <table class="xs">
       <tr><th>리뷰 (정답)</th><th class="num">점수</th><th>원인</th></tr>
       <tr><td>재미 더럽게없다.. (부정)</td><td class="num">+4</td><td>부정어 범위 오류</td></tr>
       <tr><td>…상상에 훨씬 못미치는… (부정)</td><td class="num">+2</td><td>동음이의어: 미치다(도달) ≠ 미치다(정신)</td></tr>
-      <tr><td>비키니만 신나게 봤구만유 ㅎㅎ (부정)</td><td class="num">+3</td><td>비꼼</td></tr>
-      <tr><td>…너무 재밌다고 10점 준 분들… (부정)</td><td class="num">+1</td><td>남의 말 인용</td></tr>
+      <tr><td>비키니만 신나게 봤구만유 ㅎㅎ (부정)</td><td class="num">−1</td><td>비꼼. 지금은 오분석("구만"의 "말"을 부정어로 읽음)으로 우연히 맞힘</td></tr>
+      <tr><td>…너무 재밌다고 10점 준 분들… (부정)</td><td class="num">+3</td><td>남의 말 인용</td></tr>
       <tr><td>너무 아프지만 아름답다. (긍정)</td><td class="num">−1</td><td>역접 (⑤를 켜면 맞힘)</td></tr>
       <tr><td>유치하고 오글거리는맛에 보는거지 (긍정)</td><td class="num">−2</td><td>반어적 칭찬</td></tr>
       <tr><td>…범죄자는 당당하고 피해자는… (긍정)</td><td class="num">−1</td><td>영화 속 감정 ≠ 영화 평가</td></tr>
@@ -500,7 +500,7 @@ body.overview #notes, body.overview #help { display: none; }
         <tr><td>비꼼·반어·인용·조건</td><td>거의 불가능. 의도를 알아야 한다</td></tr>
         <tr><td>영화 내용 vs 영화 평가</td><td>불가능에 가깝다</td></tr>
       </table>
-      <div class="box blue" style="margin-top:10px"><p class="xs" style="margin:0">방향이 반대인 168개에서 시드 7로 무작위로 뽑은 15건 중 14건과, 판정 못한 리뷰 2개(한 항목)를 분석했습니다. 전체 404건은 <code>logs/sentiment_errors.tsv</code>에 있습니다.</p></div>
+      <div class="box blue" style="margin-top:10px"><p class="xs" style="margin:0">개발 중(Kiwi 사용 때) 방향이 반대인 오분류에서 시드 7로 뽑은 15건 중 14건과 판정 못한 리뷰 2개를 분석하고, KoNLPy(Komoran)로 다시 계산한 점수를 적었습니다. 전체 418건은 <code>logs/sentiment_errors.tsv</code>에 있습니다.</p></div>
     </div>
   </div>
   <div class="speaker"><ul>
@@ -568,23 +568,23 @@ body.overview #notes, body.overview #help { display: none; }
     <div>
       <table class="small">
         <tr><th>방법</th><th class="num">학습 데이터</th><th class="num">정확도</th></tr>
-        <tr class="em"><td>규칙 기반 (최종)</td><td class="num">0개</td><td class="num">0.596</td></tr>
+        <tr class="em"><td>규칙 기반 (최종)</td><td class="num">0개</td><td class="num">0.582</td></tr>
         <tr><td>TF-IDF</td><td class="num">10개</td><td class="num">0.550 ± 0.045</td></tr>
         <tr><td>TF-IDF</td><td class="num">100개</td><td class="num">0.663 ± 0.017</td></tr>
         <tr><td>TF-IDF</td><td class="num">1,000개</td><td class="num">0.774 ± 0.010</td></tr>
         <tr><td>TF-IDF</td><td class="num">10,000개</td><td class="num">0.831</td></tr>
-        <tr><td>혼합: 규칙, 점수 0이면 TF-IDF</td><td class="num">1,000개</td><td class="num">0.767</td></tr>
+        <tr><td>혼합: 규칙, 점수 0이면 TF-IDF</td><td class="num">1,000개</td><td class="num">0.771</td></tr>
       </table>
       <p class="xs muted" style="margin-top:8px">10/100/1,000개는 시드를 바꿔 5번 평균. 시험·dev와 글이 같은 리뷰 875개를 학습 풀에서 뺐습니다(NSMC는 train과 test에 같은 글이 있음).</p>
     </div>
     <div style="display:flex; flex-direction:column; gap:10px">
       <div class="imgwrap"><figure style="width:100%"><img src="../figures/rule_vs_tfidf.png" alt="규칙 vs TF-IDF"></figure></div>
-      <div class="box orange"><p class="xs" style="margin:0"><b>예상과 달랐던 점</b>: 혼합(0.767)이 같은 데이터의 TF-IDF 단독(0.786)보다 낮았습니다. 규칙이 판정한 764개에서 규칙 0.780, TF-IDF 0.805. 규칙이 판정할 수 있는 리뷰는 TF-IDF에게도 쉬운 리뷰였습니다.</p></div>
+      <div class="box orange"><p class="xs" style="margin:0"><b>예상과 달랐던 점</b>: 혼합(0.771)이 같은 데이터의 TF-IDF 단독(0.786)보다 낮았습니다. 규칙이 판정한 743개에서 규칙 0.783, TF-IDF 0.803. 규칙이 판정할 수 있는 리뷰는 TF-IDF에게도 쉬운 리뷰였습니다.</p></div>
     </div>
   </div>
   <p class="xs" style="margin-top:8px">Pang 외(2002)도 같은 실험을 했습니다. 사람이 고른 단어 목록은 영화 리뷰에서 58%·64%, 기계 학습은 그보다 높았습니다.</p>
   <div class="speaker"><ul>
-    <li>두 선은 학습 데이터 약 25개 근처에서 만납니다. 10개와 100개 사이를 로그 눈금으로 이은 대략적인 값입니다.</li>
+    <li>두 선은 학습 데이터 약 20개 근처에서 만납니다. 10개와 100개 사이를 로그 눈금으로 이은 대략적인 값입니다.</li>
     <li>규칙이 이기는 곳은 라벨이 거의 없을 때와, 왜 그렇게 판정했는지 설명해야 할 때입니다.</li>
   </ul></div>
 </section>
@@ -623,7 +623,7 @@ body.overview #notes, body.overview #help { display: none; }
       <p class="small" style="margin-top:12px"><b>감성</b> (NSMC 1,000개)</p>
       <table class="xs">
         <tr><th>도구</th><th class="num">정확도</th><th class="num">판정률</th></tr>
-        <tr><td>우리 규칙</td><td class="num">0.596</td><td class="num">0.764</td></tr>
+        <tr><td>우리 규칙</td><td class="num">0.582</td><td class="num">0.743</td></tr>
         <tr><td>VADER (영어 사전 7,506개)</td><td class="num">0.011</td><td class="num">0.013</td></tr>
         <tr><td>sklearn TF-IDF (시드 42)</td><td class="num">0.786</td><td class="num">1.000</td></tr>
       </table>
@@ -633,8 +633,8 @@ body.overview #notes, body.overview #help { display: none; }
       <table class="xs">
         <tr><th></th><th>규칙 (우리)</th><th>TF-IDF (우리)</th><th>사전 학습 모델</th></tr>
         <tr><td>데이터</td><td>라벨 0개</td><td>라벨 수백~수만</td><td>대량의 글 + 라벨 수천 이상</td></tr>
-        <tr><td>NSMC</td><td>0.596</td><td>0.774 ~ 0.831</td><td>약 0.90~0.92 (보고 값)</td></tr>
-        <tr><td>문장당 속도</td><td>0.6~4.6ms</td><td>1.1~9.3ms</td><td>보통 GPU</td></tr>
+        <tr><td>NSMC</td><td>0.582</td><td>0.774 ~ 0.831</td><td>약 0.90~0.92 (보고 값)</td></tr>
+        <tr><td>문장당 속도</td><td>약 0.5ms</td><td>0.6~9.3ms</td><td>보통 GPU</td></tr>
         <tr><td>설명</td><td>높음: 맛있다 +2 × 않 −1 × 정말 1.5</td><td>중간: 조각별 기여도</td><td>낮음: 약 1억 개 숫자</td></tr>
         <tr><td>고치기</td><td>사전 한 줄, 규칙 하나</td><td>데이터 모아 재학습</td><td>데이터 모아 미세 조정</td></tr>
       </table>
@@ -657,8 +657,8 @@ body.overview #notes, body.overview #help { display: none; }
         <li><b>고친 곳이 엉뚱한 곳을 깨뜨림</b>: "원인, 원래"를 거르려고 "원 뒤에 한글 금지"로 썼더니 "50,000원을", "만원짜리"를 모두 놓침</li>
         <li><b>뺀 단어가 다른 모양으로 새어 나옴</b>: "기대"를 뺐지만 "기대했건만"은 기대 + 하 → "기대하다"(+1)로 다시 걸림</li>
         <li><b>규칙 순서</b>: "없다"는 감성 단어(−1)이면서 부정어. 뒤집을 대상이 없을 때만 사전 점수로</li>
-        <li><b>사전 합치기 순서</b>: 도메인의 "울다" +1을 어절 매칭 "울고"(−2)가 이김 → 0.594 → 0.596</li>
-        <li><b>형태소 분석기에 묶임</b>: "는데"가 는 + 데로 잘림 → uv.lock으로 버전 고정</li>
+        <li><b>사전 합치기 순서</b>: 도메인의 "울다" +1을 어절 매칭 "울고"(−2)가 이김 → 0.594 → 0.596 (Kiwi 때)</li>
+        <li><b>형태소 분석기에 묶임</b>: Kiwi → KoNLPy(Komoran)로 바꾸자 사전·규칙은 그대로인데 정확도 0.596 → 0.582. "싼데"가 싸 + ㄴ데로 잘리는 등 분석기 차이를 맞춰야 했음</li>
       </ul>
       <p class="xs muted">회귀 방지: 테스트 먼저 추가 → pytest 60개 통과 → 평가 세트 층 나누기 → RuleConfig 스위치 → 사전 변경 이유 기록</p>
     </div>
@@ -667,10 +667,10 @@ body.overview #notes, body.overview #help { display: none; }
       <table class="xs">
         <tr><th>상황</th><th>이 과제의 근거</th></tr>
         <tr><td>형식이 표준으로 정해진 정보</td><td>블라인드 정밀도 1.000</td></tr>
-        <tr><td>라벨 데이터가 거의 없을 때</td><td>규칙 0.596 &gt; 학습 10개 TF-IDF 0.550</td></tr>
+        <tr><td>라벨 데이터가 거의 없을 때</td><td>규칙 0.582 &gt; 학습 10개 TF-IDF 0.550</td></tr>
         <tr><td>이유를 설명해야 할 때 (개인정보, 금융)</td><td>explain()의 계산 과정 출력</td></tr>
         <tr><td>검증 규칙이 있는 값</td><td>Luhn으로 모델명을 카드로 오인하지 않음</td></tr>
-        <tr><td>ML의 전처리·후처리</td><td>감성에서는 혼합(0.767)이 TF-IDF 단독(0.786)보다 낮았음</td></tr>
+        <tr><td>ML의 전처리·후처리</td><td>감성에서는 혼합(0.771)이 TF-IDF 단독(0.786)보다 낮았음</td></tr>
       </table>
     </div>
   </div>
@@ -697,7 +697,7 @@ body.overview #notes, body.overview #help { display: none; }
     <div>
       <table class="xs">
         <tr><th>NSMC 감성</th><th>갈래</th><th class="num">정확도</th></tr>
-        <tr class="em"><td>이 과제 규칙 기반</td><td>①</td><td class="num">0.596</td></tr>
+        <tr class="em"><td>이 과제 규칙 기반</td><td>①</td><td class="num">0.582</td></tr>
         <tr class="em"><td>이 과제 TF-IDF (1,000 / 10,000개)</td><td>②</td><td class="num">0.774 / 0.831</td></tr>
         <tr><td>KoBERT (2019)</td><td>④</td><td class="num">0.896 ~ 0.901</td></tr>
         <tr><td>KcELECTRA-base-v2022</td><td>④</td><td class="num">0.920</td></tr>
@@ -707,7 +707,7 @@ body.overview #notes, body.overview #help { display: none; }
     <div>
       <table class="xs">
         <tr><th>이 과제의 실패</th><th>뒤 갈래가 겨냥한 것</th></tr>
-        <tr><td>사전 단어 없음 236개</td><td>② 사전 없이 데이터에서 가중치 (판정률 1.000). ④ KcBERT는 댓글로 사전 학습</td></tr>
+        <tr><td>사전 단어 없음 257개</td><td>② 사전 없이 데이터에서 가중치 (판정률 1.000). ④ KcBERT는 댓글로 사전 학습</td></tr>
         <tr><td>부정어 범위 (더럽게 없다)</td><td>③ Socher 외: 구문 트리에서 범위를 배움</td></tr>
         <tr><td>동음이의어 (미치다, 배우)</td><td>③·④ 같은 단어도 문맥마다 다른 숫자</td></tr>
         <tr><td>비꼼·인용·대상 구분</td><td>④가 가장 잘 다루지만 완전히 풀지 못함</td></tr>
@@ -716,7 +716,7 @@ body.overview #notes, body.overview #help { display: none; }
   </div>
   <div class="box orange" style="margin-top:14px"><p class="xs" style="margin:0"><b>정직한 한계</b>: 사전 학습 모델은 이 저장소에서 돌려 보지 않았습니다. 오른쪽 표는 "그 방법이 겨냥한 문제"이지 "이 과제의 실패를 실제로 고쳤다"는 측정이 아닙니다. 사전 학습 모델도 NSMC에서 100개 중 8~10개는 틀리고, 판정 이유를 사람이 따라갈 수 없습니다.</p></div>
   <div class="speaker"><ul>
-    <li>KcBERT 저장소는 NSMC 같은 댓글 데이터가 "구어체 특징에 신조어가 많다"고 적었습니다. 이 과제에서 판정 못 한 23.6%의 원인과 같습니다.</li>
+    <li>KcBERT 저장소는 NSMC 같은 댓글 데이터가 "구어체 특징에 신조어가 많다"고 적었습니다. 이 과제에서 판정 못 한 25.7%의 원인과 같습니다.</li>
     <li>정보 추출 쪽 영어 개체명 인식(CoNLL-2003)은 대상이 달라 이 과제의 0.972와 비교하지 않았습니다.</li>
   </ul></div>
 </section>
@@ -737,8 +737,8 @@ body.overview #notes, body.overview #help { display: none; }
     <div class="box orange">
       <h3>기분: 절반 정도만 된다</h3>
       <ul class="small">
-        <li>정확도 <b>0.596</b>, 판정 못 함 <b>23.6%</b></li>
-        <li>부정어 규칙은 테스트에서 0.00 → 1.00, 실제 리뷰에서는 +0.018 (규칙 전부 합쳐 +0.024)</li>
+        <li>정확도 <b>0.582</b>, 판정 못 함 <b>25.7%</b></li>
+        <li>부정어 규칙은 테스트에서 0.00 → 1.00, 실제 리뷰에서는 +0.018 (규칙 전부 합쳐 +0.020)</li>
         <li>라벨 100개짜리 TF-IDF(0.663)가 이미 앞선다</li>
         <li>비꼼·인용·문맥은 단어 점수로 표현할 수 없다</li>
       </ul>

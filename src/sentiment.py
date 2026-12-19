@@ -1,7 +1,7 @@
 """감성 사전 기반 감성 분석 모듈.
 
 순서 (명세의 '최소 요구' 범위)
-1. 토큰화: Kiwi 형태소 분석기로 문장을 형태소(뜻을 가진 가장 작은 말 조각)로 나눈다.
+1. 토큰화: KoNLPy의 Komoran 형태소 분석기로 문장을 형태소(뜻을 가진 가장 작은 말 조각)로 나눈다.
 2. 감성 단어 탐지: 사전(KNU 한국어 감성사전 + 직접 만든 영화 도메인 단어)에서 점수를 찾는다.
 3. 부정어 반전: '않다', '없다', '아니다', '안', '못' 이 감성 단어의 부호를 뒤집는다.
 4. 강조어 가중치: '정말', '너무' 등은 ×1.5, '조금', '좀' 등 약화어는 ×0.5.
@@ -15,12 +15,14 @@
 from __future__ import annotations
 
 import json
+import os
+import re
+import tempfile
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
-from kiwipiepy import Kiwi
 
 ROOT = Path(__file__).resolve().parent.parent
 KNU_PATH = ROOT / "data" / "raw" / "SentiWord_info.json"
@@ -35,7 +37,7 @@ PRE_NEGATORS = {("안", "MAG"), ("못", "MAG")}
 # 부정 접두사: '불/친절', '비/호감', '무/책임', '몰/상식'. 같은 어절 안의 바로 뒤 말만 뒤집는다.
 PREFIX_NEGATORS = {("불", "XPN"), ("비", "XPN"), ("무", "XPN"), ("몰", "XPN")}
 # 이중 부정 패턴 '~ㄴ 건(게, 것은) 아니다'에서 '아니' 앞에 오는 의존명사
-DOUBLE_NEG_NOUNS = {"것", "거", "게"}
+DOUBLE_NEG_NOUNS = {"것", "거", "게", "건"}  # Komoran은 '건'을 NNB 하나로 둔다
 # 절(clause)의 경계. 부정어·강조어의 효과는 경계를 넘지 않는다.
 BOUNDARY_TAGS = {"SF", "SP", "SS"}  # 마침표·물음표·느낌표, 쉼표, 따옴표·괄호
 CONTRAST_EC = {"지만", "는데", "은데", "ᆫ데", "ㄴ데", "데", "나", "으나"}  # 역접 연결어미
@@ -43,7 +45,8 @@ CONTRAST_MAJ = {"하지만", "그런데", "그러나", "근데", "그래도", "�
 # 사전을 찾아볼 품사 (조사·어미·접사 같은 문법 형태소는 찾지 않는다)
 # 보조용언(VX: '~어 지다', '~어 버리다', '~어 보다')은 뜻보다 문법 역할이 커서 찾지 않는다.
 # (dev 세트에서 KNU의 '지다'(-1), '버리다'(-2)가 보조용언에 잘못 걸리는 일이 많았다)
-CONTENT_TAG_PREFIX = ("NN", "VV", "VA", "XR", "MAG", "MAJ", "IC", "SW", "SL", "MM")
+CONTENT_TAG_PREFIX = ("NN", "VV", "VA", "XR", "MAG", "MAJ", "IC", "SW", "SL", "MM", "NA")
+# NA(분석 불능): Komoran은 'ㅎㅎ', 'ㅜㅜ' 같은 자모 표현을 NA로 둔다. 사전에 있는 것만 점수를 받는다.
 
 
 @dataclass
@@ -177,14 +180,81 @@ def default_lexicon() -> tuple[dict[str, float], dict]:
     return lex, stats
 
 
+@dataclass(frozen=True)
+class Token:
+    """형태소 하나: 글자(form), 품사(tag, 세종 품사 체계), 원문에서의 위치 [start, end)."""
+
+    form: str
+    tag: str
+    start: int
+    end: int
+
+
+class KomoranTokenizer:
+    """KoNLPy의 Komoran을 감싸 형태소마다 원문 위치를 함께 돌려준다.
+
+    - 명세 제약("형태소 분석: KoNLPy 사용")에 따라 KoNLPy를 쓴다. KoNLPy 분석기 중 Komoran을 고른 이유는
+      부정어·이중 부정 규칙이 쓰는 세종 품사(VX 보조용언, VCN '아니다', ETM 관형형 어미, NNB 의존명사, EC 연결어미)를
+      그대로 주고, 꼬꼬마(Kkma)보다 약 2.5배 빠르기 때문이다(README '명세에서 확인할 점').
+    - Komoran은 Java 위에서 돈다. 시스템에 Java가 없어도 되도록 pip 패키지 jdk4py의 Java 런타임을 쓴다.
+    - 위치(start, end)는 konlpy의 pos()가 돌려주지 않아서, 같은 Komoran 객체의 분석 결과(getTokenList)에서 읽는다.
+    """
+
+    def __init__(self, user_nouns: list[str]):
+        if "JAVA_HOME" not in os.environ:
+            import jdk4py
+
+            os.environ["JAVA_HOME"] = str(jdk4py.JAVA_HOME)
+        from konlpy.tag import Komoran
+
+        # 도메인 명사를 사용자 사전에 넣어 '노잼'이 '노/NNG + 재/VV + ㅁ/ETN'으로 쪼개지지 않게 한다.
+        fd, path = tempfile.mkstemp(prefix="komoran_userdic_", suffix=".txt")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            for w in user_nouns:
+                f.write(f"{w}\tNNG\n")
+        self.komoran = Komoran(userdic=path)
+
+    def _analyze(self, text: str) -> list[Token]:
+        if not text.strip():
+            return []
+        out = []
+        for t in self.komoran.jki.analyze(text).getTokenList():
+            form, tag = str(t.getMorph()), str(t.getPos())
+            b, e = int(t.getBeginIndex()), int(t.getEndIndex())
+            # Komoran 기본 사전은 문장 끝의 '아니야', '아니지' 같은 말을 고유명사(NNP)나 분석 불능(NA)
+            # 한 덩어리로 자르는 일이 있다. '아니/VCN + 어미/EF'로 나눠 부정어 규칙이 찾을 수 있게 한다.
+            if tag in ("NNP", "NA") and form.startswith("아니") and 3 <= len(form) <= 4 and text[b:e] == form:
+                out.append(Token("아니", "VCN", b, b + 2))
+                out.append(Token(form[2:], "EF", b + 2, e))
+                continue
+            out.append(Token(form, tag, b, e))
+        return out
+
+    def tokenize(self, text: str) -> list[Token]:
+        out: list[Token] = []
+        for t in self._analyze(text):
+            span = text[t.start : t.end]
+            if not any(c.isspace() for c in span):
+                out.append(t)
+                continue
+            # Komoran 기본 사전에는 '보고 싶다'(NNP)처럼 띄어쓰기를 넘는 고유명사가 있다.
+            # 이런 토큰은 어절마다 따로 다시 분석한다.
+            for m in re.finditer(r"\S+", span):
+                for sub in self._analyze(m.group()):
+                    base = t.start + m.start()
+                    out.append(Token(sub.form, sub.tag, base + sub.start, base + sub.end))
+        return out
+
+
 @lru_cache(maxsize=1)
-def _kiwi() -> Kiwi:
-    kiwi = Kiwi()
-    # 도메인 명사를 사용자 단어로 등록해 '노잼'이 '노/잼'으로 쪼개지지 않게 한다.
-    for r in load_domain().itertuples():
-        if r.pos == "NNG" and len(r.word) >= 2:
-            kiwi.add_user_word(r.word, "NNG", 0.0)
-    return kiwi
+def _tokenizer() -> KomoranTokenizer:
+    nouns = [r.word for r in load_domain().itertuples() if r.pos == "NNG" and len(r.word) >= 2]
+    # 대상별 감성(보너스 3)의 대상 명사도 넣는다. Komoran 기본 사전은 '배송이'를 '배/NNG + 송이/NNP'로,
+    # '배우는'을 동사 '배우다'로 자르는 일이 있어서다. (aspect.py가 이 모듈을 import하므로 여기서 늦게 import한다)
+    from src.aspect import ASPECTS
+
+    nouns += [t for terms in ASPECTS.values() for t in terms if len(t) >= 2 and t.isalpha() and not t.isascii()]
+    return KomoranTokenizer(sorted(set(nouns)))
 
 
 # ---------------------------------------------------------------------------
@@ -204,14 +274,14 @@ class SentimentAnalyzer:
         self.lexicon = lexicon if lexicon is not None else default_lexicon()[0]
         self.modifiers = modifiers if modifiers is not None else load_modifiers()
         self.mixed_ratio = mixed_ratio
-        self.kiwi = _kiwi()
+        self.tokenizer = _tokenizer()
         # 직접 점수를 정한 도메인 단어. 어절 단위 KNU 활용형('울고' -2)보다 우선해야 한다.
         self.domain_words = set(load_domain().word)
 
     # --- 1. 토큰화 ---------------------------------------------------------
     def tokenize(self, text: str):
-        """Kiwi 형태소 목록과 각 형태소가 속한 어절 번호를 돌려준다."""
-        tokens = self.kiwi.tokenize(text)
+        """형태소 목록(Komoran)과 각 형태소가 속한 어절 번호를 돌려준다."""
+        tokens = self.tokenizer.tokenize(text)
         # 어절 번호: 형태소 시작 위치 앞에 공백 덩어리가 몇 개 있었는지 센다.
         starts, n, prev_space = [], -1, True
         for i, ch in enumerate(text):
@@ -283,8 +353,8 @@ class SentimentAnalyzer:
             if tag in BOUNDARY_TAGS:
                 units.append(Unit(t.form, "bound", e, i, tag))
                 continue
-            # 역접: '지만' 같은 연결어미, '하지만' 같은 접속부사, 그리고 Kiwi가 '는데'를
-            # '는/ETM + 데/NNB'로 자르는 경우까지 경계로 본다.
+            # 역접: '지만', '는데' 같은 연결어미, '하지만' 같은 접속부사, 그리고 '는데'가
+            # '는/ETM + 데/NNB'로 잘리는 경우까지 경계로 본다.
             etm_de = t.form == "데" and tag == "NNB" and i > 0 and tokens[i - 1].tag == "ETM"
             if (tag == "EC" and t.form in CONTRAST_EC) or (tag == "MAJ" and t.form in CONTRAST_MAJ) or etm_de:
                 units.append(Unit(t.form, "bound", e, i, tag, contrast=True))

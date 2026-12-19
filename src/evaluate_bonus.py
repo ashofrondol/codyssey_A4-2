@@ -90,6 +90,12 @@ def eval_tfidf(log=print) -> pd.DataFrame:
     log(summary.to_string(float_format=lambda v: f"{v:.3f}"))
     log(f"규칙 기반(학습 데이터 0개): 정확도 {rule['정확도']:.3f}, Macro F1 {rule['Macro F1']:.3f}, 판정률 {rule['판정률']:.3f}, 판정한 것만 정확도 {rule['판정한 것만 정확도']:.3f}")
     log(f"혼합(규칙 판정 + 점수 0이면 TF-IDF 1,000개): 정확도 {hybrid['정확도']:.3f}, Macro F1 {hybrid['Macro F1']:.3f}")
+    covered = p_rule != -1
+    log(
+        f"  같은 학습 데이터(시드 {SEED})의 TF-IDF 단독: 정확도 {np.mean(p_tfidf == y_test):.3f}. "
+        f"규칙이 판정한 {covered.sum()}개만 보면 규칙 {np.mean(p_rule[covered] == y_test[covered]):.3f}, "
+        f"같은 리뷰에서 TF-IDF {np.mean(p_tfidf[covered] == y_test[covered]):.3f}"
+    )
     df.to_csv(ROOT / "logs" / "tfidf_runs.tsv", sep="\t", index=False)
 
     setup_style()
