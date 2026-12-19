@@ -57,6 +57,7 @@ li { margin-bottom: 6px; }
 .xs, .xs li, .xs p, .xs td, .xs th { font-size: 15px !important; }
 b, strong { font-weight: 700; }
 .hl { background: linear-gradient(transparent 60%, #ffe39a 60%); }
+td.hl { background: #ffe39a; font-weight: 700; }
 .cols { display: grid; gap: 30px; flex: 1; min-height: 0; }
 .c2 { grid-template-columns: 1fr 1fr; }
 .c21 { grid-template-columns: 1.25fr 1fr; }
@@ -532,6 +533,47 @@ body.overview #notes, body.overview #help { display: none; }
   <div class="speaker"><ul>
     <li>전화·이메일은 정보 추출기의 정규식을 그대로 가져다 씁니다. 모듈을 나눠 둔 덕분입니다.</li>
     <li>Luhn 검사는 원래 오타를 잡는 장치인데, 여기서는 "카드번호 모양인가"를 가리는 데 썼습니다.</li>
+  </ul></div>
+</section>
+
+<section class="slide" data-title="Luhn 검사 계산법">
+  <div class="kicker">보너스 1 · 검증 숫자</div>
+  <h2>Luhn 검사: 한 자리 건너 2배 해서 더한 합이 10의 배수인가</h2>
+  <div class="cols c2">
+    <div>
+      <p class="small" style="margin:0 0 8px"><b>계산 순서</b> (<code>privacy.luhn_ok</code>)</p>
+      <ol class="small" style="margin:0 0 10px; padding-left:22px">
+        <li><b>오른쪽 끝</b> 자리는 그대로, 그 왼쪽은 <b>2배</b>, 다시 그대로, 2배 … 를 번갈아 한다</li>
+        <li>2배 한 값이 9보다 크면 <b>9를 뺀다</b> (14 → 5, 두 자리를 더한 1 + 4와 같다)</li>
+        <li>모두 더해 <b>10의 배수</b>이면 통과</li>
+      </ol>
+      <table class="xs">
+        <tr><th>특허의 예 (오른쪽부터 몇째 자리)</th><th class="num">8</th><th class="num">7</th><th class="num">6</th><th class="num">5</th><th class="num">4</th><th class="num">3</th><th class="num">2</th><th class="num">1</th></tr>
+        <tr><td>번호</td><td class="num hl">4</td><td class="num">8</td><td class="num hl">7</td><td class="num">2</td><td class="num hl">1</td><td class="num">4</td><td class="num hl">8</td><td class="num">4</td></tr>
+        <tr><td>2배 할 자리</td><td class="num">×2</td><td class="num"></td><td class="num">×2</td><td class="num"></td><td class="num">×2</td><td class="num"></td><td class="num">×2</td><td class="num"></td></tr>
+        <tr><td>2배 한 값</td><td class="num">8</td><td class="num"></td><td class="num">14</td><td class="num"></td><td class="num">2</td><td class="num"></td><td class="num">16</td><td class="num"></td></tr>
+        <tr class="em"><td>9보다 크면 −9</td><td class="num">8</td><td class="num">8</td><td class="num">5</td><td class="num">2</td><td class="num">2</td><td class="num">4</td><td class="num">7</td><td class="num">4</td></tr>
+      </table>
+      <p class="small" style="margin:8px 0 0">8 + 8 + 5 + 2 + 2 + 4 + 7 + 4 = <b>40</b> → 10의 배수, 통과</p>
+      <div class="box blue" style="margin-top:10px"><p class="xs" style="margin:0"><b>끝자리는 "맞춰 붙인" 숫자</b>: 앞 7자리 4872148의 합이 36이라, 10의 배수 40이 되도록 끝에 <b>4</b>를 붙였습니다(검증 숫자). 카드번호의 맨 끝 자리도 이렇게 만든 숫자라서, 진짜 카드번호는 항상 통과합니다.</p></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px">
+      <table class="xs">
+        <tr><th>번호</th><th>무엇</th><th class="num">합</th><th>결과</th></tr>
+        <tr><td>48721484</td><td>원래 번호</td><td class="num">40</td><td>통과</td></tr>
+        <tr><td>487<b>12</b>484</td><td>가운데 2와 1을 바꿔 적음</td><td class="num">41</td><td>오타 발견</td></tr>
+        <tr class="em"><td>4111-1111-1111-1111</td><td>테스트용 카드번호</td><td class="num">30</td><td>통과 → <b>가림</b></td></tr>
+        <tr><td>4111-1111-1111-111<b>2</b></td><td>끝 숫자 하나를 잘못 적음</td><td class="num">31</td><td>불통과 → 가리지 않음</td></tr>
+        <tr class="em"><td>1234-5678-9012-3456</td><td>모델명 (V10)</td><td class="num">64</td><td>불통과 → <b>가리지 않음</b></td></tr>
+      </table>
+      <div class="box green"><p class="xs" style="margin:0"><b>왜 2배를 하나</b>: 그냥 더하면 "21"과 "12"의 합이 둘 다 3이라 순서 바꿈을 못 잡습니다. 한 자리 건너 2배 하면 "21" → 1 + 2×2 = 5, "12" → 2 + 1×2 = 4로 달라집니다. Luhn(1960 특허)이 노린 실수가 바로 이것입니다.</p></div>
+      <div class="box orange"><p class="xs" style="margin:0"><b>못 잡는 것</b>: "09" ↔ "90"은 합이 같아 못 잡습니다. 끝자리가 0~9 중 하나뿐이라 아무 16자리 숫자도 10개 중 1개쯤 통과합니다(무작위 10만 개로 재니 10.1%). 그래서 Luhn 통과는 "카드번호일 수도 있다"이고, 4자리 × 4 모양과 함께 봅니다.</p></div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>표의 "번호" 줄에서 노란 칸이 2배 하는 자리입니다. 오른쪽 끝에서부터 세어 2번째, 4번째, 6번째, 8번째 자리입니다.</li>
+    <li>9를 빼는 것은 두 자리 수의 각 자리를 더하는 것과 같습니다. 16 → 1 + 6 = 7 = 16 − 9.</li>
+    <li>마스킹에서는 오타 검사가 아니라 "카드번호 모양인가"를 가리는 데 이 계산을 빌려 썼습니다.</li>
   </ul></div>
 </section>
 
