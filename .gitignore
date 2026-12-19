@@ -5,3 +5,6 @@ __pycache__/
 .DS_Store
 data/raw/
 logs/*.tmp
+
+# 과제 명세 원문은 저장소에 올리지 않는다
+docs/A*.pdf

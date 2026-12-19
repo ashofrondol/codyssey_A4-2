@@ -2,7 +2,7 @@
 
 > 분야: AI/SW 심화 · 자연어 처리 · 학습시간: 70시간 · 필수
 >
-> 과제 명세 원문: [docs/A4-2.pdf](docs/A4-2.pdf) · 개념 공부 노트: [STUDY.md](STUDY.md) · 발표 슬라이드: [docs/presentation.html](docs/presentation.html)
+> 개념 공부 노트: [STUDY.md](STUDY.md) · 발표 슬라이드: [docs/presentation.html](docs/presentation.html)
 
 ## 목차
 
@@ -234,7 +234,6 @@ codyssey_A4-2/
 ├── tests/                         # pytest 회귀 테스트 60개
 ├── logs/                          # 평가 실행 로그와 결과 표
 ├── figures/                       # 평가 그림 4장 + 구조 그림 4장(arch_*.png) + 계보 그림 1장
-├── docs/A4-2.pdf                  # 과제 명세
 ├── docs/presentation.html         # 발표 슬라이드 (브라우저로 열기, ← → 이동, N 발표자 노트)
 ├── STUDY.md                       # 개념 공부 노트
 ├── pyproject.toml, uv.lock        # uv 환경
@@ -872,7 +871,7 @@ CoNLL-2003은 영어 신문 기사에서 사람·조직·지명·기타 이름�
 
 > "The substitute digit equals twice the original digit plus an end around carry" (2단)
 
-→ Luhn 검사는 원래 **옮겨 적을 때 이웃한 두 숫자의 순서를 바꾸는 실수**를 잡으려고 만든 손으로 돌리는 계산기였다. 숫자를 그냥 더하면 순서를 바꿔도 합이 같아서 못 잡으므로, 한 자리 건너 2배(두 자리가 되면 두 자리를 더함 = 9를 뺌)를 한다. 특허의 예 `4872148`에 검증 숫자 4를 붙인 `48721484`는 이 저장소의 `luhn_ok`도 통과시킨다. 이 저장소는 이 계산을 "16자리 숫자가 카드번호 **모양**인지"를 가리는 데 쓴다(모델명 V10을 걸러냄). 다만 아무 16자리 숫자도 10개 중 1개쯤은 통과한다([STUDY 16절](STUDY.md#16-검증-숫자체크섬-숫자-하나로-오타를-잡는-원리)).
+→ Luhn 검사는 원래 **옮겨 적을 때 이웃한 두 숫자의 순서를 바꾸는 실수**를 잡으려고 만든 손으로 돌리는 계산기였다. 숫자를 그냥 더하면 순서를 바꿔도 합이 같아서 못 잡으므로, 한 자리 건너 2배(두 자리가 되면 두 자리를 더함 = 9를 뺌)를 한다. 특허의 예 `4872148`에 검증 숫자 4를 붙인 `48721484`는 이 저장소의 `luhn_ok`도 통과시킨다. 이 저장소는 이 계산을 "16자리 숫자가 카드번호 **모양**인지"를 가리는 데 쓴다(모델명 V10을 걸러냄). 숫자로 보면, 테스트용 카드번호 `4111-1111-1111-1111`은 합이 30(10의 배수)이라 통과해 가리고, 모델명 `1234-5678-9012-3456`은 합이 64라 통과하지 못해 그대로 둔다. 다만 아무 16자리 숫자도 10개 중 1개쯤은 통과한다([STUDY 16절](STUDY.md#16-검증-숫자체크섬-숫자-하나로-오타를-잡는-원리)).
 
 ### 보너스 2. 규칙 vs TF-IDF
 
@@ -1122,7 +1121,7 @@ VADER는 "but 뒤의 절을 더 크게 본다"는 규칙도 기본으로 켜 둔
 
 ## 참고 자료
 
-- 과제 명세: [docs/A4-2.pdf](docs/A4-2.pdf)
+- 과제 명세: Codyssey 과제 원문 (저장소에 올리지 않음)
 - NSMC: Lucy Park, [github.com/e9t/nsmc](https://github.com/e9t/nsmc) (CC0 1.0)
 - KNU 한국어 감성사전: 군산대학교 Data Intelligence Lab, [github.com/park1200656/KnuSentiLex](https://github.com/park1200656/KnuSentiLex) (라이선스 표시 없음, 재배포하지 않음)
 - KoNLPy: [konlpy.org](https://konlpy.org) (Komoran 형태소 분석기 포함)
