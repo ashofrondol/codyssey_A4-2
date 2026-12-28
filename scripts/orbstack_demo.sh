@@ -92,9 +92,9 @@ run_inside() {
 
   say "설치 1/3: 시스템 패키지"
   if [ "$(uname -s)" = "Linux" ] && command -v apt-get >/dev/null 2>&1; then
-    # fonts-nanum: 그림의 한글, libgl1·libglib2.0-0t64: OpenCV, libgomp1: 병렬 계산
+    # fonts-nanum: 그림의 한글, libgomp1: 병렬 계산
     local need="" p
-    for p in git curl ca-certificates fontconfig fonts-nanum libgl1 libglib2.0-0t64 libgomp1; do
+    for p in git curl ca-certificates fontconfig fonts-nanum libgomp1; do
       dpkg -s "$p" >/dev/null 2>&1 || need="$need $p"
     done
     if [ -n "$need" ]; then
