@@ -73,7 +73,7 @@ def train_pool(exclude_ids: set[int]) -> pd.DataFrame:
 
 
 def overlap_stats() -> dict:
-    """시험 표본의 글이 ratings_train과 dev 표본에 똑같이 나오는 개수 (README에 적는 수)."""
+    """시험 표본의 글이 ratings_train과 dev 표본에 똑같이 나오는 개수 (docs/05_bonus.md에 적는 수)."""
     train = set(load_nsmc("train").document)
     test, dev = load_labeled("test"), load_labeled("dev")
     dev_ids = set(dev.id)

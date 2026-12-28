@@ -56,7 +56,7 @@ class RuleConfig:
     negation: bool = True  # 부정어 반전
     intensifier: bool = True  # 강조어 ×1.5, 약화어 ×0.5
     double_negation: bool = True  # '~ㄴ 건 아니다' 패턴
-    contrast: bool = False  # (확장) 역접 뒤 절 강조. 기본은 끔 — README '평가 결과' 참고
+    contrast: bool = False  # (확장) 역접 뒤 절 강조. 기본은 끔 — docs/03_evaluation_failures.md 참고
 
     def name(self) -> str:
         on = [k for k, v in self.__dict__.items() if v]

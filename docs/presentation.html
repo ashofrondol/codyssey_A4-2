@@ -151,7 +151,7 @@ body.overview #notes, body.overview #help { display: none; }
   <div style="display:flex; gap:56px; margin-top:34px">
     <div class="stat"><span class="big" style="font-size:52px">1.000</span><span class="label">정보 추출 블라인드 정밀도 (재현율 0.945)</span></div>
     <div class="stat"><span class="big" style="font-size:52px">0.582</span><span class="label">감성 분석 정확도 (NSMC 1,000개)</span></div>
-    <div class="stat"><span class="big" style="font-size:52px">25.7%</span><span class="label">사전 단어가 하나도 없어 판정 못 한 리뷰</span></div>
+    <div class="stat"><span class="big" style="font-size:52px">25.7%</span><span class="label">점수가 0이라 판정 못 한 리뷰 (사전 단어 없음 21.1%)</span></div>
   </div>
   <p class="muted small" style="margin-top:40px">github.com/ashofrondol/codyssey_A4-2 · 키보드 ← → 이동 · N 발표자 노트 · O 전체 보기</p>
   <div class="speaker"><ul>
@@ -180,7 +180,7 @@ body.overview #notes, body.overview #help { display: none; }
 
 음식은 맛있는데 가격이 비싸요
 맛있(+2) + 비싸(−2) = <span class="k">0 → 복합</span></pre>
-      <p class="small" style="margin:0">실제 영화 리뷰 1,000개에서 <b>정확도 0.582</b>. 4개 중 1개는 사전 단어가 하나도 없어 판정조차 못 했습니다.</p>
+      <p class="small" style="margin:0">실제 영화 리뷰 1,000개에서 <b>정확도 0.582</b>. 4개 중 1개는 점수가 0이라 판정조차 못 했습니다(대부분 사전 단어가 하나도 없음).</p>
     </div>
   </div>
   <div class="box" style="margin-top:14px"><p class="small" style="margin:0"><b>왜 갈렸나</b>: 이메일·날짜는 "모양이 곧 정의"입니다. 기분은 같은 단어도 문맥(비꼼, 인용, "더럽게 재미없다")에 따라 뜻이 바뀌고, 새 말이 계속 생깁니다. 오늘 발표는 이 차이를 숫자로 보여 드리는 과정입니다.</p></div>
@@ -213,7 +213,7 @@ body.overview #notes, body.overview #help { display: none; }
 </section>
 
 <section class="slide" data-title="정보 추출기 동작">
-  <div class="kicker">구조 1 · 정보 추출</div>
+  <div class="kicker">동작 원리 · 정보 추출</div>
   <h2>왼쪽부터 훑고, 겹침을 정리하고, 정규화한다</h2>
   <div class="cols c12">
     <div style="display:flex; flex-direction:column; gap:12px">
@@ -365,7 +365,7 @@ body.overview #notes, body.overview #help { display: none; }
 </section>
 
 <section class="slide" data-title="감성 분석 동작">
-  <div class="kicker">구조 2 · 감성 분석</div>
+  <div class="kicker">동작 원리 · 감성 분석</div>
   <h2>형태소 → 사전 점수 → 부정어·강조어 → 합산 → 판정</h2>
   <div class="cols c12">
     <div>
@@ -468,7 +468,7 @@ body.overview #notes, body.overview #help { display: none; }
     </div>
     <div style="display:flex; flex-direction:column; gap:10px">
       <div class="imgwrap"><figure style="width:100%"><img src="../figures/sentiment_score_hist.png" alt="감성 점수 분포"><figcaption>정답 긍정(파랑)은 + 쪽, 부정(빨강)은 − 쪽. 0의 큰 막대가 판정 못 한 리뷰</figcaption></figure></div>
-      <div class="box red"><p class="xs" style="margin:0"><b>가장 큰 문제는 부정어가 아니라 사전에 없는 말</b>: 257개(25.7%)는 사전 단어가 하나도 걸리지 않음. 판정한 리뷰만 보면 0.783</p></div>
+      <div class="box red"><p class="xs" style="margin:0"><b>가장 큰 문제는 부정어가 아니라 사전에 없는 말</b>: 257개(25.7%)는 점수 0으로 판정 못함, 그중 211개는 사전 단어가 하나도 걸리지 않음. 판정한 리뷰만 보면 0.783</p></div>
     </div>
   </div>
   <div class="speaker"><ul>
@@ -578,7 +578,7 @@ body.overview #notes, body.overview #help { display: none; }
 </section>
 
 <section class="slide" data-title="TF-IDF 동작">
-  <div class="kicker">구조 3 · 보너스 2의 모델</div>
+  <div class="kicker">동작 원리 · 보너스 2의 모델</div>
   <h2>TF-IDF + 로지스틱 회귀: 사전 없이, 리뷰에서 가중치를 배운다</h2>
   <div class="cols c12">
     <div>
@@ -632,7 +632,7 @@ body.overview #notes, body.overview #help { display: none; }
 </section>
 
 <section class="slide" data-title="보너스 3: 대상별 감성">
-  <div class="kicker">보너스 3 · 구조 4</div>
+  <div class="kicker">보너스 3</div>
   <h2>대상별 감성: 절로 나누고, 대상에 맞는 사전으로</h2>
   <div class="imgwrap" style="max-height:300px"><figure style="width:100%"><img src="../figures/arch_aspect.png" alt="대상별 감성의 동작 순서"></figure></div>
   <div class="cols c2" style="flex:none; margin-top:10px">
@@ -749,7 +749,7 @@ body.overview #notes, body.overview #help { display: none; }
     <div>
       <table class="xs">
         <tr><th>이 과제의 실패</th><th>뒤 갈래가 겨냥한 것</th></tr>
-        <tr><td>사전 단어 없음 257개</td><td>② 사전 없이 데이터에서 가중치 (판정률 1.000). ④ KcBERT는 댓글로 사전 학습</td></tr>
+        <tr><td>사전 단어 없음 211개</td><td>② 사전 없이 데이터에서 가중치 (판정률 1.000). ④ KcBERT는 댓글로 사전 학습</td></tr>
         <tr><td>부정어 범위 (더럽게 없다)</td><td>③ Socher 외: 구문 트리에서 범위를 배움</td></tr>
         <tr><td>동음이의어 (미치다, 배우)</td><td>③·④ 같은 단어도 문맥마다 다른 숫자</td></tr>
         <tr><td>비꼼·인용·대상 구분</td><td>④가 가장 잘 다루지만 완전히 풀지 못함</td></tr>
@@ -758,7 +758,7 @@ body.overview #notes, body.overview #help { display: none; }
   </div>
   <div class="box orange" style="margin-top:14px"><p class="xs" style="margin:0"><b>정직한 한계</b>: 사전 학습 모델은 이 저장소에서 돌려 보지 않았습니다. 오른쪽 표는 "그 방법이 겨냥한 문제"이지 "이 과제의 실패를 실제로 고쳤다"는 측정이 아닙니다. 사전 학습 모델도 NSMC에서 100개 중 8~10개는 틀리고, 판정 이유를 사람이 따라갈 수 없습니다.</p></div>
   <div class="speaker"><ul>
-    <li>KcBERT 저장소는 NSMC 같은 댓글 데이터가 "구어체 특징에 신조어가 많다"고 적었습니다. 이 과제에서 판정 못 한 25.7%의 원인과 같습니다.</li>
+    <li>KcBERT 저장소는 NSMC 같은 댓글 데이터가 "구어체 특징에 신조어가 많다"고 적었습니다. 이 과제에서 판정 못 한 25.7% 대부분의 원인과 같습니다.</li>
     <li>정보 추출 쪽 영어 개체명 인식(CoNLL-2003)은 대상이 달라 이 과제의 0.972와 비교하지 않았습니다.</li>
   </ul></div>
 </section>
@@ -787,7 +787,7 @@ body.overview #notes, body.overview #help { display: none; }
     </div>
   </div>
   <div class="box" style="margin-top:16px"><p class="small" style="margin:0"><b>개선 아이디어</b>: 한글 숫자 전처리 · 기준일로 연도 채우기 · 의존 구문 분석으로 부정어 범위 · 규칙 점수를 TF-IDF 모델의 특징 하나로 넣기 · 어근 보강 대신 dev에서 확인한 어근만 추가</p></div>
-  <p class="xs muted" style="margin-top:14px">모든 숫자는 logs/에 있고 다시 만들 수 있습니다. 자세한 설명: README.md, 처음부터 공부하는 순서: STUDY.md</p>
+  <p class="xs muted" style="margin-top:14px">모든 숫자는 logs/에 있고 다시 만들 수 있습니다. 요약과 실행 방법: README.md, 파트별 공부용 문서: docs/01~08</p>
   <div class="speaker"><ul>
     <li>규칙은 빠르고, 데이터가 필요 없고, 이유를 설명할 수 있습니다. 대신 사람이 떠올린 만큼만 압니다.</li>
     <li>감사합니다. 질문 받겠습니다.</li>
