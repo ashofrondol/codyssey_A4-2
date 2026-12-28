@@ -25,7 +25,7 @@
 
 과제의 핵심 질문은 "규칙으로 언어를 정의할 수 있는가?"이다. 이 저장소의 답은 다음과 같다.
 
-- **모양이 정해진 정보는 거의 정의할 수 있다.** 규칙을 보지 않은 사람이 쓴 문장에서 정밀도 1.000, 재현율 0.945가 나왔다.
+- **모양이 정해진 정보는 거의 정의할 수 있다.** 규칙을 보지 않은 별도 작성자(Claude 서브 에이전트)가 쓴 50문장에서 정밀도 1.000(69/69), 재현율 0.945(69/73)가 나왔다.
 - **기분처럼 모양이 정해지지 않은 것은 절반 정도만 된다.** 실제 영화 리뷰 4개 중 1개는 점수가 0이라 판정조차 못 했고(대부분 사전 단어가 하나도 없음), 전체 정확도는 0.582다.
 
 근거는 [평가 결과](docs/03_evaluation_failures.md#평가-방법-결과-실패-사례)에 있다.
@@ -173,11 +173,11 @@ $ python main.py --text '문의: support@company.co.kr, 전화 02-1234-5678 일�
 
 ### 한계와 개선
 
-규칙은 사람이 떠올린 만큼만 알고, 같은 모양의 다른 뜻을 구별하지 못한다. 가장 싸게 고칠 수 있는 것은 한글 숫자를 아라비아 숫자로 바꾸는 전처리와, 기준일을 받아 연도 없는 날짜를 채우는 것이다(블라인드에서 놓친 4개 중 3개가 해결된다). 라벨 데이터가 충분하면 감성은 TF-IDF + 로지스틱 회귀(학습 1,000개에서 0.774)가 낫다. 라벨이 거의 없으면 규칙(0.582)이 학습 10개 TF-IDF(0.550)보다 낫다. 자세한 내용은 [설계와 유지보수, 한계와 개선](docs/04_design_maintenance.md)과 [보너스](docs/05_bonus.md)에 있다.
+규칙은 사람이 떠올린 만큼만 알고, 같은 모양의 다른 뜻을 구별하지 못한다. 가장 싸게 고칠 수 있는 것은 한글 숫자를 아라비아 숫자로 바꾸는 전처리와, 기준일을 받아 연도 없는 날짜를 채우는 것이다(블라인드에서 놓친 4개 중 3개가 해결된다). 라벨 데이터가 충분하면 감성은 TF-IDF + 로지스틱 회귀(학습 1,000개에서 0.774)가 낫다. 학습 10개에서는 규칙(0.582)이 TF-IDF(0.550 ± 0.045)보다 조금 높지만 차이가 표준편차 안이다. 규칙이 판정 못한 리뷰를 반반으로 찍는다고 치면 약 0.71로, 학습 100개 TF-IDF(0.663)보다도 높다. 자세한 내용은 [설계와 유지보수, 한계와 개선](docs/04_design_maintenance.md)과 [보너스](docs/05_bonus.md)에 있다.
 
 ## 공부용 문서
 
-처음이면 1번부터 차례로 읽는다. 01번 문서의 [공부 순서](docs/01_regex_extraction.md#공부-순서)에 무엇을 왜 그 순서로 보는지 적었다.
+처음이면 1번부터 차례로 읽는다. 01번 문서의 [공부 순서](docs/01_regex_extraction.md#공부-순서)에 무엇을 왜 그 순서로 보는지 적었다. 파이썬 기초만 있으면 된다. 급하면 1\~7단계까지 읽고, 8단계와 06\~08번 문서는 나중에 본다.
 
 | 파트 | 무엇을 알 수 있나 |
 |---|---|
@@ -271,6 +271,7 @@ codyssey_A4-2/
 ├── docs/
 │   ├── 01_regex_extraction.md ~ 08_glossary_references.md   # 파트별 공부용 문서 (위 표)
 │   └── presentation.html          # 발표 슬라이드 (브라우저로 열기, ← → 이동, N 발표자 노트)
+├── setup.sh                       # 준비 스크립트 (source ./setup.sh)
 ├── pyproject.toml, uv.lock        # uv 환경
 └── requirements.txt               # pip 환경 (uv export)
 ```
@@ -281,14 +282,26 @@ codyssey_A4-2/
 
 Python 3.10 이상이 필요하다(개발은 3.12.16). [uv](https://docs.astral.sh/uv/)를 쓰면:
 
+**한 번에 준비하기 (Mac의 zsh·bash)**: 저장소 맨 위 폴더에서 실행한다.
+
+```bash
+source ./setup.sh
+```
+
+[setup.sh](setup.sh)는 [CabinMacSetupFile](https://github.com/Rara-rookie/CabinMacSetupFile)을 `~/.cache/codyssey`에 클론하고, 그 안의 `uv.sh`로 [uv](https://docs.astral.sh/uv/)를 활성화한 뒤 `uv sync --locked`로 라이브러리를 설치한다. uv가 없으면 관리자 권한 없이 `~/.local/bin`에 설치한다. Python은 `.python-version`에 적힌 버전을 uv가 받는다. 터미널 설정을 바꾸므로 `bash`가 아니라 `source`로 실행한다. 준비가 끝나면 이 문서의 `uv run ...` 명령을 그대로 쓴다. 새 터미널을 열어 `uv`를 찾지 못하면 같은 명령을 다시 실행한다.
+
+`uv.sh`는 Python 3.12와 그 pip도 준비하고, 현재 터미널에 바탕 화면으로 가는 별칭 `d`를 만든다. 잠시 꺼 둔 `python`·`pip` 별칭은 `source ./setup.sh off`로 되돌린다.
+
+uv가 이미 있으면 아래 명령만 실행해도 된다.
+
 ```bash
 uv sync
 ```
 
-**Ubuntu 24.04 LTS (OrbStack 등 리눅스)**: 시스템 패키지와 uv를 먼저 설치하고 `uv sync --locked`를 쓴다. `fonts-nanum`은 그림의 한글(NanumGothic), `libgl1`·`libglib2.0-0t64`는 OpenCV, `libgomp1`은 병렬 계산용이다.
+**Ubuntu 24.04 LTS (OrbStack 등 리눅스)**: 시스템 패키지와 uv를 먼저 설치하고 `uv sync --locked`를 쓴다. `fonts-nanum`은 그림의 한글(NanumGothic), `libgomp1`은 병렬 계산용이다.
 
 ```bash
-sudo apt-get update && sudo apt-get install -y git curl ca-certificates fontconfig fonts-nanum libgl1 libglib2.0-0t64 libgomp1
+sudo apt-get update && sudo apt-get install -y git curl ca-certificates fontconfig fonts-nanum libgomp1
 ```
 
 ```bash

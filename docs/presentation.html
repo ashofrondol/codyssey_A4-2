@@ -171,7 +171,7 @@ body.overview #notes, body.overview #help { display: none; }
 일시: 2024년 3월 15일 → <span class="k">2024-03-15</span>
 참가비: 50,000원     → <span class="k">50000 KRW</span>
 1억 2천만원           → <span class="k">120000000 KRW</span></pre>
-      <p class="small" style="margin:0">규칙을 보지 않은 사람이 쓴 50문장에서 <b>정밀도 1.000, 재현율 0.945</b>. 잘못 찾은 것은 0개, 놓친 4개는 모두 규칙에 없던 형식입니다.</p>
+      <p class="small" style="margin:0">규칙을 보지 않은 별도 작성자(Claude 서브 에이전트)가 쓴 50문장에서 <b>정밀도 1.000, 재현율 0.945</b>. 잘못 찾은 것은 0개, 놓친 4개는 모두 규칙에 없던 형식입니다.</p>
     </div>
     <div class="box orange">
       <h3>② 감성 분석: 모양이 정해지지 않은 것</h3>
@@ -196,7 +196,7 @@ body.overview #notes, body.overview #help { display: none; }
   <table class="xs">
     <tr><th>데이터</th><th>출처</th><th>용도</th></tr>
     <tr><td>정보 추출 83문장 (기본 60 + 어려운 23)</td><td>직접 작성. 이메일·URL은 대부분 예시용 도메인(example.com 등), 전화번호는 지어낸 번호</td><td>패턴별 정밀도·재현율</td></tr>
-    <tr class="em"><td>블라인드 50문장</td><td>규칙과 테스트를 보지 않은 별도 작성자. <b>한 번만</b> 채점하고 결과를 보고 규칙을 고치지 않음</td><td>작성자 편향을 줄인 성능</td></tr>
+    <tr class="em"><td>블라인드 50문장</td><td>규칙과 테스트를 보지 않은 별도 작성자(Claude 서브 에이전트). <b>한 번만</b> 채점하고 결과를 보고 규칙을 고치지 않음</td><td>작성자 편향을 줄인 성능</td></tr>
     <tr><td>NSMC dev 1,000개</td><td>ratings_train에서 뽑음</td><td>사전·규칙 조정용 (오분류를 여기서만 봄)</td></tr>
     <tr class="em"><td>NSMC test 1,000개</td><td>ratings_test에서 뽑음</td><td>최종 보고용</td></tr>
     <tr><td>KNU 한국어 감성사전</td><td>군산대 (박상민 외 2018). 라이선스 표시가 없어 저장소에 올리지 않고 실행 때 받음</td><td>감성 사전</td></tr>
@@ -275,7 +275,7 @@ body.overview #notes, body.overview #help { display: none; }
     <div class="box blue">
       <h3>Thompson (1968): 어떻게 찾나</h3>
       <p class="q xs">"Previous search algorithms involve backtracking when a partially successful search path fails." (p.419)</p>
-      <p class="xs" style="margin:0">실패하면 <b>되돌아가는</b> 방식과, 가능한 상태 목록을 들고 <b>앞으로만</b> 가는 방식이 있습니다. 파이썬 re는 앞의 방식이라 <code>(a+)+b</code> 같은 패턴은 글자 하나 늘 때마다 시간이 약 2배. 이 저장소 정규식엔 반복 안의 반복이 없어 다섯 패턴을 모두 돌려도 문장당 <b>0.04~0.19ms</b>.</p>
+      <p class="xs" style="margin:0">실패하면 <b>되돌아가는</b> 방식과, 가능한 상태 목록을 들고 <b>앞으로만</b> 가는 방식이 있습니다. 파이썬 re는 앞의 방식이라 <code>(a+)+b</code> 같은 패턴은 글자 하나 늘 때마다 시간이 약 2배. 이 저장소 정규식엔 폭발하는 모양의 반복이 없어 다섯 패턴을 모두 돌려도 문장당 <b>0.03~0.19ms</b>.</p>
     </div>
   </div>
   <div class="speaker"><ul>
@@ -605,12 +605,13 @@ body.overview #notes, body.overview #help { display: none; }
 
 <section class="slide" data-title="보너스 2: 규칙 vs TF-IDF">
   <div class="kicker">보너스 2</div>
-  <h2>라벨 100개만 있어도 통계가 규칙을 이긴다</h2>
+  <h2>라벨이 1,000개쯤 있으면 통계가 규칙을 이긴다</h2>
   <div class="cols c2">
     <div>
       <table class="small">
         <tr><th>방법</th><th class="num">학습 데이터</th><th class="num">정확도</th></tr>
         <tr class="em"><td>규칙 기반 (최종)</td><td class="num">0개</td><td class="num">0.582</td></tr>
+        <tr><td>규칙, 판정 못함을 반반으로 찍을 때</td><td class="num">0개</td><td class="num">약 0.71 (기댓값)</td></tr>
         <tr><td>TF-IDF</td><td class="num">10개</td><td class="num">0.550 ± 0.045</td></tr>
         <tr><td>TF-IDF</td><td class="num">100개</td><td class="num">0.663 ± 0.017</td></tr>
         <tr><td>TF-IDF</td><td class="num">1,000개</td><td class="num">0.774 ± 0.010</td></tr>
@@ -626,7 +627,7 @@ body.overview #notes, body.overview #help { display: none; }
   </div>
   <p class="xs" style="margin-top:8px">Pang 외(2002)도 같은 실험을 했습니다. 사람이 고른 단어 목록은 영화 리뷰에서 58%·64%, 기계 학습은 그보다 높았습니다.</p>
   <div class="speaker"><ul>
-    <li>두 선은 학습 데이터 약 20개 근처에서 만납니다. 10개와 100개 사이를 로그 눈금으로 이은 대략적인 값입니다.</li>
+    <li>10개에서는 규칙이 조금 높지만 차이가 표준편차 안입니다. 100개에서는 판정 못함을 오답으로 세면 TF-IDF(0.663)가, 반반으로 찍으면 규칙(약 0.71)이 앞섭니다. 1,000개에서는 어느 쪽으로 세도 TF-IDF가 앞섭니다.</li>
     <li>규칙이 이기는 곳은 라벨이 거의 없을 때와, 왜 그렇게 판정했는지 설명해야 할 때입니다.</li>
   </ul></div>
 </section>
@@ -709,7 +710,7 @@ body.overview #notes, body.overview #help { display: none; }
       <table class="xs">
         <tr><th>상황</th><th>이 과제의 근거</th></tr>
         <tr><td>형식이 표준으로 정해진 정보</td><td>블라인드 정밀도 1.000</td></tr>
-        <tr><td>라벨 데이터가 거의 없을 때</td><td>규칙 0.582 &gt; 학습 10개 TF-IDF 0.550</td></tr>
+        <tr><td>라벨 데이터가 거의 없을 때</td><td>규칙 0.582(반반으로 찍으면 약 0.71), 학습 10개 TF-IDF 0.550 ± 0.045</td></tr>
         <tr><td>이유를 설명해야 할 때 (개인정보, 금융)</td><td>explain()의 계산 과정 출력</td></tr>
         <tr><td>검증 규칙이 있는 값</td><td>Luhn으로 모델명을 카드로 오인하지 않음</td></tr>
         <tr><td>ML의 전처리·후처리</td><td>감성에서는 혼합(0.771)이 TF-IDF 단독(0.786)보다 낮았음</td></tr>
@@ -781,7 +782,7 @@ body.overview #notes, body.overview #help { display: none; }
       <ul class="small">
         <li>정확도 <b>0.582</b>, 판정 못 함 <b>25.7%</b></li>
         <li>부정어 규칙은 테스트에서 0.00 → 1.00, 실제 리뷰에서는 +0.018 (규칙 전부 합쳐 +0.020)</li>
-        <li>라벨 100개짜리 TF-IDF(0.663)가 이미 앞선다</li>
+        <li>라벨 1,000개짜리 TF-IDF(0.774)는 판정 못함을 어떻게 세도 앞선다</li>
         <li>비꼼·인용·문맥은 단어 점수로 표현할 수 없다</li>
       </ul>
     </div>
