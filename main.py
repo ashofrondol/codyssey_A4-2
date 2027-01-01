@@ -107,7 +107,7 @@ def run_evaluate(which: str) -> int:
         print(f"[오류] data/raw/ 에 {', '.join(missing)} 가 없습니다. {PREPARE_HINT}")
         return 1
 
-    from src import evaluate_bonus, evaluate_extraction, evaluate_sentiment
+    from src.evaluation import evaluate_bonus, evaluate_extraction, evaluate_sentiment
 
     jobs = {
         "extraction": evaluate_extraction.report,

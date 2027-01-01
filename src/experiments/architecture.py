@@ -6,7 +6,7 @@
 3. arch_tfidf.png      : TF-IDF + 로지스틱 회귀 분류기 (글자 조각 점수 × 가중치의 합 → 확률)
 4. arch_aspect.png     : 대상별 감성 (절 나누기 → 대상 찾기 → 절마다 점수)
 
-실행: uv run python -m src.architecture   (값은 logs/architecture.log에도 남긴다)
+실행: uv run python -m src.experiments.architecture   (값은 logs/architecture.log에도 남긴다)
 기존 평가 결과(logs/extraction.log 등)는 건드리지 않는다.
 """
 
@@ -20,7 +20,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 from src.plot_style import BLUE, GRAY, GREEN, ORANGE, PURPLE, RED, save_figure, setup_style
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 
 EXTRACT_EXAMPLE = "문의 cs@help.co.kr 또는 02-123-4567, 2024.03.15까지 5만원 입금, 안내 https://example.com/pay?to=cs@example.com 참고"
 SENTIMENT_EXAMPLES = ["이 식당은 정말 맛있지 않았어요", "영화가 재미없는 건 아니야"]
@@ -277,7 +277,7 @@ def draw_tfidf(log=print) -> None:
     from src.data_prep import SEED, balanced_sample, load_labeled, train_pool
     from src.sentiment import SentimentAnalyzer
 
-    # 보너스 2의 혼합 방식에서 쓴 것과 같은 1,000개 학습 모델 (src/evaluate_bonus.py와 같은 설정)
+    # 보너스 2의 혼합 방식에서 쓴 것과 같은 1,000개 학습 모델 (src/evaluation/evaluate_bonus.py와 같은 설정)
     dev = load_labeled("dev")
     train = balanced_sample(train_pool(set(dev.id)), 500, seed=SEED)
     vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(1, 3), sublinear_tf=True)

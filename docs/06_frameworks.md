@@ -12,7 +12,7 @@
 이 과제의 도구는 모두 직접 만든 것이다. 같은 일을 하는 실제 라이브러리와 무엇이 다른지 정리했다. 가볍게 설치할 수 있는 두 라이브러리는 같은 입력으로 직접 쟀다: 구글 전화번호 라이브러리 `phonenumbers`와 영어 감성 분석기 `VADER`. 프로젝트 의존성에는 넣지 않았고, 실행할 때만 임시로 설치한다.
 
 ```bash
-uv run --with phonenumbers --with vaderSentiment python -m src.compare_frameworks
+uv run --with phonenumbers --with vaderSentiment python -m src.experiments.compare_frameworks
 ```
 
 결과: [logs/compare_frameworks.log](../logs/compare_frameworks.log) (마지막 실행 값). 시간은 한 번 실행할 때 5번 재서 가장 빠른 값을 쓰지만, 다른 프로그램이 함께 돌면 실행마다 3\~5배씩 달라져서 아래 표에는 세 번 실행한 범위를 적었다. 순서(VADER와 정규식이 가장 빠르고, 형태소 분석이나 TF-IDF 변환이 드는 쪽이 느리다)는 매번 같았다. 개인정보 탐지 도구 Presidio(spaCy 언어 모델 필요)와 사전 학습 모델 KoBERT·KcELECTRA(수백 MB 모델 파일 필요)는 내려받지 않고 개념만 비교했다.
@@ -54,7 +54,7 @@ VADER는 "but 뒤의 절을 더 크게 본다"는 규칙도 기본으로 켜 둔
 |---|---|---|---|
 | **정보 추출** | 정규식 10개 + 정규화 함수 (`src/extractor.py`) | **phonenumbers**: 나라별 번호 규칙표 / **Microsoft Presidio**: 정규식 인식기 + spaCy 개체명 인식 모델 + 주변 단어 점수 | Presidio는 정규식에 더해 **언어 모델**로 사람 이름·장소처럼 모양이 없는 정보도 찾는다. "카드번호" 같은 주변 단어가 있으면 점수를 올리는 문맥 규칙도 있다. 우리는 모양이 정해진 정보만 찾는다 |
 | **사전 기반 감성** | KNU 사전 + 도메인 사전 + 규칙 5개 (`src/sentiment.py`) | **VADER** (영어 SNS용) | 구조는 같다(사전 점수 × 부정어 × 강조어의 합). VADER는 느낌표 개수·대문자 강조 같은 SNS 규칙이 더 있고, 점수를 −1 \~ +1로 눌러 담는다 |
-| **통계 모델** | TF-IDF + 로지스틱 회귀 (`src/evaluate_bonus.py`, sklearn 사용) | **sklearn Pipeline** 등 같은 도구 | 이 부분은 실제 도구(sklearn)를 그대로 썼다. 실무에서는 `Pipeline`으로 전처리와 모델을 묶고, 교차 검증으로 설정을 고른다. 우리는 기본 설정 하나로 학습 데이터 양만 바꿨다 |
+| **통계 모델** | TF-IDF + 로지스틱 회귀 (`src/evaluation/evaluate_bonus.py`, sklearn 사용) | **sklearn Pipeline** 등 같은 도구 | 이 부분은 실제 도구(sklearn)를 그대로 썼다. 실무에서는 `Pipeline`으로 전처리와 모델을 묶고, 교차 검증으로 설정을 고른다. 우리는 기본 설정 하나로 학습 데이터 양만 바꿨다 |
 | **딥러닝 (사전 학습 모델)** | 없음 | **KoBERT, KcELECTRA** 등 한국어 사전 학습 모델 + NSMC로 미세 조정 | 아래 설명 |
 
 **딥러닝 모델은 무엇이 다른가**: 우리 TF-IDF 모델은 "조각마다 가중치 하나"라서 숫자가 약 2만 6천 개다. 조각의 **순서와 문맥**은 보지 않는다("재미 없다"와 "없다 재미"가 같은 조각을 가진다). KoBERT나 KcELECTRA 같은 모델은 층(layer)이 12개쯤 쌓여 있고 숫자(파라미터)가 약 1억 개다(KoBERT 공식 저장소: 12층, 9,200만 개. BERT 원 논문의 BERT-base: 12층, 1억 1천만 개). 각 층에서 문장의 모든 단어가 서로를 참고해(어텐션) 뜻을 다시 계산하므로, "더럽게"가 여기서는 "매우"라는 뜻이라는 것처럼 **문맥에 따라 같은 말의 뜻을 다르게** 본다. 만드는 방법도 두 단계다.

@@ -51,8 +51,8 @@
 | 정규식 = 유한 오토마타 | `src/extractor.py`의 정규식 전부 | Kleene 1951 | 확인 (RAND 메모 스캔본) | [정규표현식](01_regex_extraction.md#이-방법은-어디서-왔나-kleene-1951) |
 | 정규식 검색 알고리즘 | 파이썬 `re` (비교 대상) | Thompson 1968 | 확인 (학회지 스캔본) | [정보 추출기](01_regex_extraction.md#이-방법은-어디서-왔나-thompson-1968) |
 | 리뷰 감성 사전, 대상별 의견 요약 | `src/sentiment.py`, `src/aspect.py` | Hu & Liu 2004 | 확인 | [감성 사전](02_sentiment_rules.md#이-방법은-어디서-왔나-hu--liu-2004), [복합·중립 출력](02_sentiment_rules.md#이-방법은-어디서-왔나-hu--liu-2004의-문장-판정) |
-| 사람이 고른 단어 목록 vs 기계 학습 | 보너스 2 (`src/evaluate_bonus.py`) | Pang, Lee & Vaithyanathan 2002 | 확인 | [보너스 2](05_bonus.md#이-비교는-어디서-왔나-pang-lee--vaithyanathan-2002), [부정어](02_sentiment_rules.md#이-방법은-어디서-왔나-pang-lee--vaithyanathan-2002의-부정어-표시) |
-| TF-IDF의 IDF (드문 말에 큰 가중치) | 보너스 2 `TfidfVectorizer` (`src/evaluate_bonus.py`) | Spärck Jones 1972 | 확인 (2004년 재수록본) | [TF-IDF + 로지스틱 회귀](05_bonus.md#이-방법은-어디서-왔나-spärck-jones-1972) |
+| 사람이 고른 단어 목록 vs 기계 학습 | 보너스 2 (`src/evaluation/evaluate_bonus.py`) | Pang, Lee & Vaithyanathan 2002 | 확인 | [보너스 2](05_bonus.md#이-비교는-어디서-왔나-pang-lee--vaithyanathan-2002), [부정어](02_sentiment_rules.md#이-방법은-어디서-왔나-pang-lee--vaithyanathan-2002의-부정어-표시) |
+| TF-IDF의 IDF (드문 말에 큰 가중치) | 보너스 2 `TfidfVectorizer` (`src/evaluation/evaluate_bonus.py`) | Spärck Jones 1972 | 확인 (2004년 재수록본) | [TF-IDF + 로지스틱 회귀](05_bonus.md#이-방법은-어디서-왔나-spärck-jones-1972) |
 | 로지스틱 회귀 (점수 → 확률) | 보너스 2 `LogisticRegression` | Cox 1958 | 원문 확인 못 함 (유료 학술지). [scikit-learn 문서](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)로 동작만 확인 | [TF-IDF + 로지스틱 회귀](05_bonus.md#tf-idf--로지스틱-회귀-보너스-2-글자-조각마다-가중치를-곱해-더하고-확률로-바꾼다) |
 | 사전 + 부정어·강조어·`but` 규칙 | `SentimentAnalyzer.apply_rules()`, VADER 비교 | Hutto & Gilbert 2014 | 확인 | [부정어, 강조어](02_sentiment_rules.md#이-방법은-어디서-왔나-hutto--gilbert-2014) |
 | 부정어를 뒤집기 vs 옮기기 | `SentimentAnalyzer.apply_rules()` | Taboada 외 2011 | 확인 | [부정어, 강조어](02_sentiment_rules.md#이-방법은-어디서-왔나-taboada-외-2011) |

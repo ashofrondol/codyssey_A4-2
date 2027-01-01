@@ -18,12 +18,12 @@ from sklearn.metrics import accuracy_score, f1_score
 
 from src.aspect import analyze_aspects
 from src.data_prep import SEED, balanced_sample, load_labeled, overlap_stats, train_pool
-from src.evaluate_sentiment import CONFIGS, FINAL, metrics
+from src.evaluation.evaluate_sentiment import CONFIGS, FINAL, metrics
 from src.plot_style import BLUE, GREEN, ORANGE, plain_ticks, save_figure, setup_style
 from src.privacy import find_pii, mask_text
 from src.sentiment import SentimentAnalyzer
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SIZES = [10, 100, 1000, 10000]
 N_REPEAT = 5  # 작은 학습 데이터는 어떤 문장이 뽑히느냐에 따라 결과가 크게 흔들려서 5번 반복해 평균
 

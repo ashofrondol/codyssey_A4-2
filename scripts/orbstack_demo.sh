@@ -54,8 +54,8 @@ demo_steps() {
 
 full_steps() {
   step '평가 전체 재현 (1~3분)' 'uv run python main.py --evaluate all'
-  step '구조 그림' 'uv run python -m src.architecture'
-  step '계보 그림' 'uv run python -m src.plot_lineage'
+  step '구조 그림' 'uv run python -m src.experiments.architecture'
+  step '계보 그림' 'uv run python -m src.experiments.plot_lineage'
 }
 
 serve_app() {

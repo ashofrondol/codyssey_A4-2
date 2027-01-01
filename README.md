@@ -201,13 +201,13 @@ $ python main.py --text '문의: support@company.co.kr, 전화 02-1234-5678 일�
 | 정규식 주석 (의도, 매칭 범위) | `src/extractor.py`, `src/privacy.py`의 각 패턴 위 주석 | [정규표현식](docs/01_regex_extraction.md#이-저장소의-정규표현식) |
 | 감성 사전 (외부 사전, 도메인 단어) | `src/sentiment.py`의 `load_knu()`, `default_lexicon()`, `data/lexicon/domain_words.tsv` | [감성 사전](docs/02_sentiment_rules.md#이-저장소의-감성-사전), [데이터 구성](#데이터-구성) |
 | 감성 점수 함수, 부정어·강조어·이중 부정 | `SentimentAnalyzer.analyze()`, `apply_rules()`, `explain()`, `data/lexicon/modifiers.tsv` | [부정어, 강조어, 이중 부정](docs/02_sentiment_rules.md#이-저장소의-부정어강조어이중-부정-규칙) |
-| 정보 추출 테스트, 패턴별 정밀도·재현율 | `data/extraction_tests.jsonl`, `data/extraction_blind.jsonl`, `src/evaluate_extraction.py` | [정보 추출 결과](docs/03_evaluation_failures.md#정보-추출-결과) |
-| 감성 정확도·F1, 규칙 적용 전후 비교 | `data/sentiment_test.tsv`, `data/sentiment_rule_tests.jsonl`, `src/evaluate_sentiment.py` | [감성 분석 결과](docs/03_evaluation_failures.md#감성-분석-결과) |
+| 정보 추출 테스트, 패턴별 정밀도·재현율 | `data/extraction_tests.jsonl`, `data/extraction_blind.jsonl`, `src/evaluation/evaluate_extraction.py` | [정보 추출 결과](docs/03_evaluation_failures.md#정보-추출-결과) |
+| 감성 정확도·F1, 규칙 적용 전후 비교 | `data/sentiment_test.tsv`, `data/sentiment_rule_tests.jsonl`, `src/evaluation/evaluate_sentiment.py` | [감성 분석 결과](docs/03_evaluation_failures.md#감성-분석-결과) |
 | 실패 사례·오분류 분석 | `logs/extraction.log`, `logs/sentiment_errors.tsv` | [실패 사례 분석](docs/03_evaluation_failures.md#평가-방법-결과-실패-사례) |
 | 개선 아이디어, 한계 분석 | | [개선 아이디어 및 한계 분석](docs/04_design_maintenance.md#설계와-유지보수-한계와-개선) |
 | 설치·실행 방법, 실행 환경 파일 | `main.py`, `requirements.txt`, `pyproject.toml`, `uv.lock` | [설치 및 실행 방법](#설치-및-실행-방법) |
 | 보너스 1 개인정보 마스킹 | `src/privacy.py`, `data/privacy_tests.jsonl` | [보너스 1](docs/05_bonus.md#보너스-1-개인정보-마스킹) |
-| 보너스 2 규칙 vs TF-IDF | `src/evaluate_bonus.py` | [보너스 2](docs/05_bonus.md#보너스-2-규칙-vs-tf-idf) |
+| 보너스 2 규칙 vs TF-IDF | `src/evaluation/evaluate_bonus.py` | [보너스 2](docs/05_bonus.md#보너스-2-규칙-vs-tf-idf) |
 | 보너스 3 대상별 감성 | `src/aspect.py`, `data/aspect_tests.jsonl` | [보너스 3](docs/05_bonus.md#보너스-3-대상별-감성) |
 
 ## 데이터 구성
@@ -241,18 +241,20 @@ $ python main.py --text '문의: support@company.co.kr, 전화 02-1234-5678 일�
 codyssey_A4-2/
 ├── main.py                        # 실행 진입점 (--text, --prepare, --evaluate)
 ├── src/
-│   ├── extractor.py               # 정보 추출: 5가지 패턴 정규식(주석), 정규화, PatternSpec 등록 구조
-│   ├── sentiment.py               # 감성 분석: 사전 읽기, 형태소 분석, 부정어·강조어·이중 부정 규칙
-│   ├── privacy.py                 # 보너스 1: 주민번호·카드번호·주소 패턴, 마스킹
-│   ├── aspect.py                  # 보너스 3: 절 나누기, 대상 찾기, 대상별 사전
-│   ├── evaluate_extraction.py     # 정밀도·재현율, 실패 사례, 그림
-│   ├── evaluate_sentiment.py      # 규칙 전후 비교, 정확도·F1, 오분류 수집, 그림
-│   ├── evaluate_bonus.py          # 보너스 1·2·3 평가
-│   ├── data_prep.py               # 원본 내려받기, NSMC 표본 뽑기
-│   ├── architecture.py            # 구조와 동작 원리 그림 4장 (실제 예문, 실제 값)
-│   ├── compare_frameworks.py      # 실제 라이브러리(phonenumbers, VADER)와 같은 입력으로 비교
-│   ├── plot_lineage.py            # 방법론 계보 그림 (감성 분석·정보 추출, 연도 축)
-│   └── plot_style.py              # 한글 글꼴, 저장 위치
+│   ├── extractor.py                # 정보 추출: 5가지 패턴 정규식(주석), 정규화, PatternSpec 등록 구조
+│   ├── sentiment.py                # 감성 분석: 사전 읽기, 형태소 분석, 부정어·강조어·이중 부정 규칙
+│   ├── privacy.py                  # 보너스 1: 주민번호·카드번호·주소 패턴, 마스킹
+│   ├── aspect.py                   # 보너스 3: 절 나누기, 대상 찾기, 대상별 사전
+│   ├── data_prep.py                # 원본 내려받기, NSMC 표본 뽑기
+│   ├── plot_style.py               # 한글 글꼴, 저장 위치
+│   ├── evaluation/                 # 채점: 정답 데이터로 재고 logs/, figures/에 남긴다
+│   │   ├── evaluate_extraction.py  #   정밀도·재현율, 실패 사례, 그림
+│   │   ├── evaluate_sentiment.py   #   규칙 전후 비교, 정확도·F1, 오분류 수집, 그림
+│   │   └── evaluate_bonus.py       #   보너스 1·2·3 평가
+│   └── experiments/                # 추가 분석과 설명 그림 (과제 결과에는 쓰지 않는다)
+│       ├── architecture.py         #   구조와 동작 원리 그림 4장 (실제 예문, 실제 값)
+│       ├── compare_frameworks.py   #   실제 라이브러리(phonenumbers, VADER)와 같은 입력으로 비교
+│       └── plot_lineage.py         #   방법론 계보 그림 (감성 분석·정보 추출, 연도 축)
 ├── data/
 │   ├── extraction_tests.jsonl     # 직접 쓴 정보 추출 테스트 83문장 (정답 포함)
 │   ├── extraction_blind.jsonl     # 별도 작성자가 쓴 블라인드 테스트 50문장
@@ -356,9 +358,9 @@ uv run python main.py --evaluate all
 ### 구조 그림과 라이브러리 비교 (선택)
 
 ```bash
-uv run python -m src.architecture
-uv run --with phonenumbers --with vaderSentiment python -m src.compare_frameworks
-uv run python -m src.plot_lineage
+uv run python -m src.experiments.architecture
+uv run --with phonenumbers --with vaderSentiment python -m src.experiments.compare_frameworks
+uv run python -m src.experiments.plot_lineage
 ```
 
 첫 줄은 [구조와 동작 원리](docs/04_design_maintenance.md#구조와-동작-원리)의 그림 4장(`figures/arch_*.png`)과 `logs/architecture.log`를 만든다. 둘째 줄은 비교용 라이브러리를 이번 실행에만 임시로 설치해 [실제 프레임워크와 비교](docs/06_frameworks.md#실제-프레임워크와-비교)의 수치(`logs/compare_frameworks.log`)를 만든다. 셋째 줄은 [방법론 계보](docs/07_lineage.md#방법론-계보-이-과제의-방법은-어디쯤인가)의 그림(`figures/method_lineage.png`)을 만든다. 세 명령 모두 위 평가 결과는 바꾸지 않는다.

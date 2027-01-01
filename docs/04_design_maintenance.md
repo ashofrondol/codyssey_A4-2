@@ -41,7 +41,7 @@
 
 ## 구조와 동작 원리
 
-네 가지 도구가 문장 하나를 어떤 순서로 처리하는지, 실제 예문을 실제 코드에 넣어 나온 값으로 그렸다. 그림과 값은 `uv run python -m src.architecture`로 다시 만들 수 있고, 값은 [logs/architecture.log](../logs/architecture.log)에 남는다.
+네 가지 도구가 문장 하나를 어떤 순서로 처리하는지, 실제 예문을 실제 코드에 넣어 나온 값으로 그렸다. 그림과 값은 `uv run python -m src.experiments.architecture`로 다시 만들 수 있고, 값은 [logs/architecture.log](../logs/architecture.log)에 남는다.
 
 ## 유지보수와 회귀 테스트
 

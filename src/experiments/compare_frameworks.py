@@ -5,7 +5,7 @@
 - vaderSentiment : 영어 SNS용 사전 + 규칙 감성 분석기 (VADER). 이 과제의 감성 분석과 구조가 같다.
 
 실행:
-    uv run --with phonenumbers --with vaderSentiment python -m src.compare_frameworks
+    uv run --with phonenumbers --with vaderSentiment python -m src.experiments.compare_frameworks
 결과는 logs/compare_frameworks.log에 남는다. 라이브러리가 없으면 그 부분만 건너뛴다.
 """
 
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 REPEAT = 5  # 시간은 5번 재서 가장 빠른 값을 쓴다 (다른 프로그램 때문에 느려진 값을 빼려고)
 
 

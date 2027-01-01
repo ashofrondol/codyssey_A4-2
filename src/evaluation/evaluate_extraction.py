@@ -20,7 +20,7 @@ import pandas as pd
 from src.extractor import PATTERNS, extract, format_value
 from src.plot_style import BLUE, GRAY, GREEN, ORANGE, PURPLE, save_figure, setup_style
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 TEST_PATH = ROOT / "data" / "extraction_tests.jsonl"
 # 블라인드 세트: 정규식 코드와 위 테스트를 보지 않은 별도 작성자(서브 에이전트)가 쓴 50문장.
 # 규칙을 만든 사람이 직접 쓴 테스트만 쓰면 점수가 부풀려지므로, 한 번만 채점하고 규칙은 고치지 않았다.

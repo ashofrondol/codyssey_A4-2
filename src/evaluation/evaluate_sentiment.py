@@ -26,7 +26,7 @@ from src.data_prep import load_labeled
 from src.plot_style import BLUE, GRAY, GREEN, ORANGE, RED, save_figure, setup_style
 from src.sentiment import RuleConfig, SentimentAnalyzer, default_lexicon, load_modifiers
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 RULE_TESTS = ROOT / "data" / "sentiment_rule_tests.jsonl"
 LOGS = ROOT / "logs"
 

@@ -4,7 +4,7 @@
 연도 축 위에 그린다. 연도와 이름은 docs/07_lineage.md에서 원문(논문 PDF, 공식 저장소 설명)으로
 확인한 것만 넣었다. 빨간 테두리 + 굵은 글씨가 이 과제가 직접 쓰는 방법이다.
 
-실행: uv run python -m src.plot_lineage
+실행: uv run python -m src.experiments.plot_lineage
 기존 평가 결과(logs/, 다른 그림)는 건드리지 않는다.
 """
 

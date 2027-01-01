@@ -26,8 +26,8 @@
 | 2 | 정규표현식 문법 | 정보 추출의 도구. 이걸 모르면 `extractor.py`를 읽을 수 없다 | [정규표현식 기초](#정규표현식-기초), [날짜 패턴](#정규표현식-한-줄-뜯어보기-날짜-패턴), `src/extractor.py` |
 | 3 | 정규화 | 찾은 글자를 비교할 수 있는 값으로 바꾸는 단계 | [정규화: 같은 정보를 한 모양으로](#정규화-같은-정보를-한-모양으로), `_normalize_*` 함수 |
 | 4 | 감성 사전, 부정어·강조어 | 감성 분석의 도구 | [02번 문서](02_sentiment_rules.md), `src/sentiment.py` |
-| 5 | 정밀도·재현율 | 추출이 잘 됐는지 숫자로 재는 법 | [정밀도와 재현율](03_evaluation_failures.md#정밀도와-재현율), `src/evaluate_extraction.py` |
-| 6 | 정확도·F1 | 감성 분석을 재는 법 | [정확도와 F1](03_evaluation_failures.md#정확도와-f1), `src/evaluate_sentiment.py` |
+| 5 | 정밀도·재현율 | 추출이 잘 됐는지 숫자로 재는 법 | [정밀도와 재현율](03_evaluation_failures.md#정밀도와-재현율), `src/evaluation/evaluate_extraction.py` |
+| 6 | 정확도·F1 | 감성 분석을 재는 법 | [정확도와 F1](03_evaluation_failures.md#정확도와-f1), `src/evaluation/evaluate_sentiment.py` |
 | 7 | 규칙의 한계와 통계 비교 | 규칙 기반이 어디서 왜 틀리는지 알기 위해 | [03](03_evaluation_failures.md), [04](04_design_maintenance.md), [05번 문서](05_bonus.md) |
 | 8 | 정규식 엔진, 탐욕적 매칭, 검증 숫자, 사전의 문맥 한계 | 앞에서 "쓰는 법"을 배웠다면, 여기서는 "안에서 무슨 일이 일어나는지"와 "어디까지 되는지"를 본다 | 이 문서의 [정규식 엔진](#정규식-엔진은-글자를-어떻게-따라가나)과 [탐욕적 매칭](#탐욕적-매칭과-게으른-매칭), [검증 숫자](05_bonus.md#검증-숫자체크섬-숫자-하나로-오타를-잡는-원리), [사전의 문맥 한계](02_sentiment_rules.md#사전-점수가-문맥을-못-보는-곳), [관련 논문](08_glossary_references.md#관련-논문) |
 
